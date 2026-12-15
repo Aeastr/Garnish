@@ -186,11 +186,24 @@ Docs, tests, examples and CI changes can wait for the next package release.
 
 ## Continuous Integration
 
-SwiftLint runs on pull requests to `main` and `version/*`. The iOS Build and
-Tests workflows are currently disabled. When enabled, Build produces simulator
-artifacts and Tests runs them after a successful build from this repository.
-Record local checks on every PR. Maintainers can enable Claude mentions on
-issues and reviews by configuring the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.
+Keep work in a **draft PR** to pause automatic checks. When you mark it
+**Ready for review**, GitHub runs the relevant checks against `main` or
+`version/*`. Further pushes to a ready PR cancel superseded runs. Convert the
+PR back to a draft to pause again. Branch pushes without a PR still sync to
+`dev` and do not start the PR checks.
+
+- [Build and Tests](https://github.com/Aeastr/Garnish/actions/workflows/build.yml)
+  builds and tests package changes on one iPhone simulator. Failed runs save
+  the Xcode result bundle for seven days when available.
+- [SwiftLint](https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml)
+  checks changes to Swift sources, tests and lint configuration.
+
+Documentation-only changes skip both checks. Each workflow also checks changes
+to its own file. For an early check, choose **Run workflow** in Actions and
+select the branch. Record local checks on each PR.
+
+Maintainers can enable Claude mentions on issues and reviews by configuring
+the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.
 
 ### Snapshot Recovery
 
