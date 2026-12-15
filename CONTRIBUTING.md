@@ -105,7 +105,7 @@ exercise the [playground](Playground/) in light and dark mode.
 
 ## Documentation
 
-Update API comments, [guides](docs/), [README examples](README.md#choose-a-foreground)
+Update API comments, [guides](docs/), [README examples](README.md#usage)
 and the playground when the behavior they describe changes. Include migration
 steps for existing clients when needed.
 

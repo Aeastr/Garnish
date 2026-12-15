@@ -1,106 +1,120 @@
 {
-  "features": [
+  "features" : [
     "refractivity",
     "specular-location"
   ],
-  "fill": "system-light",
-  "groups": [
+  "fill" : "system-light",
+  "groups" : [
     {
-      "name": "Lens",
-      "layers": [
+      "blur-material" : 0,
+      "layers" : [
         {
-          "name": "Lens",
-          "image-name": "lens.svg",
-          "glass": true,
-          "fill-specializations": [
+          "fill-specializations" : [
             {
-              "value": {
-                "solid": "extended-gray:0.88000,1.00000"
+              "value" : {
+                "solid" : "extended-gray:0.88000,1.00000"
               }
             },
             {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-gray:0.39000,1.00000"
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:0.39000,1.00000"
               }
             },
             {
-              "appearance": "tinted",
-              "value": {
-                "solid": "extended-gray:0.40000,1.00000"
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "extended-gray:0.40000,1.00000"
               }
             }
           ],
-          "opacity": 0.47
+          "glass" : true,
+          "image-name" : "lens.svg",
+          "name" : "Lens",
+          "opacity" : 0.47
         }
       ],
-      "lighting": "individual",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 2
+      "lighting" : "individual",
+      "name" : "Lens",
+      "position" : {
+        "scale" : 0.93,
+        "translation-in-points" : [
+          0,
+          0
+        ]
       },
-      "specular": "inside",
-      "translucency": {
-        "enabled": true,
-        "value": 1
+      "refractivity" : {
+        "depth" : 0.34,
+        "enabled" : true,
+        "strength" : 0.47
       },
-      "blur-material": 0,
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.34,
-        "strength": 0.47
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 2
+      },
+      "specular" : "inside",
+      "translucency" : {
+        "enabled" : true,
+        "value" : 1
       }
     },
     {
-      "name": "Shade",
-      "layers": [
+      "blur-material" : 0.08,
+      "layers" : [
         {
-          "name": "Shade",
-          "image-name": "shade.svg",
-          "glass": true,
-          "fill-specializations": [
+          "fill-specializations" : [
             {
-              "value": {
-                "solid": "extended-gray:0.08000,1.00000"
+              "value" : {
+                "solid" : "extended-gray:0.08000,1.00000"
               }
             },
             {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-gray:0.94000,1.00000"
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:0.94000,1.00000"
               }
             },
             {
-              "appearance": "tinted",
-              "value": {
-                "solid": "extended-gray:1.00000,1.00000"
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "extended-gray:1.00000,1.00000"
               }
             }
-          ]
+          ],
+          "glass" : true,
+          "image-name" : "shade.svg",
+          "name" : "Shade"
         }
       ],
-      "lighting": "individual",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.6
+      "lighting" : "individual",
+      "name" : "Shade",
+      "position" : {
+        "scale" : 0.93,
+        "translation-in-points" : [
+          0,
+          0
+        ]
       },
-      "specular": "inside",
-      "translucency": {
-        "enabled": true,
-        "value": 0.1
+      "refractivity" : {
+        "depth" : 0.16,
+        "enabled" : true,
+        "strength" : 0.11
       },
-      "blur-material": 0.08,
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.16,
-        "strength": 0.11
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "specular" : "inside",
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.1
       }
     }
   ],
-  "supported-platforms": {
-    "circles": [
+  "supported-platforms" : {
+    "circles" : [
       "watchOS"
     ],
-    "squares": "shared"
+    "squares" : "shared"
   }
 }
