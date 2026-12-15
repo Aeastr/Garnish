@@ -1,92 +1,91 @@
 <div align="center">
-  <img width="128" height="128" src="/resources/icons/icon.png" alt="Garnish Icon">
-  <h1><b>Garnish</b></h1>
-  <p>
-    Intelligent color utilities for accessibility, contrast optimization, and visual harmony.
-  </p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="resources/icons/icon-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="resources/icons/icon.png">
+    <img src="resources/icons/icon.png" alt="Ink icon" width="108" height="108">
+  </picture>
+  <h1>Ink</h1>
+  <p>Adaptive foreground colours for SwiftUI.</p>
 </div>
 
-<p align="center">
-  <a href="https://swift.org"><img src="https://img.shields.io/badge/Swift-5.9+-F05138?logo=swift&logoColor=white" alt="Swift 5.9+"></a>
-  <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/iOS-14+-000000?logo=apple" alt="iOS 14+"></a>
-  <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/macOS-14+-000000?logo=apple" alt="macOS 14+"></a>
-  <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/tvOS-14+-000000?logo=apple" alt="tvOS 14+"></a>
-  <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/watchOS-7+-000000?logo=apple" alt="watchOS 7+"></a>
-  <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/visionOS-1+-000000?logo=apple" alt="visionOS 1+"></a>
-  <a href="https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml"><img src="https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml/badge.svg" alt="SwiftLint"></a>
-</p>
+Give Ink a surface and an optional colour. It keeps a passing foreground, finds a lighter or darker variation when needed, and tells you when the background itself has to change.
 
-| <img src="resources/icons/autoContrast.png" width="64"> | <img src="resources/icons/colorMath.png" width="64"> | <img src="resources/icons/colorAnalysis.png" width="64"> |
-|:---:|:---:|:---:|
-| **Auto Contrast** | **Color Math** | **Color Analysis** |
-| Automatically generate readable text colors from any background | Calculate luminance, brightness, and contrast ratios with WCAG standards | Classify colors as light/dark and validate accessibility compliance |
+```swift
+import SwiftUI
+import Ink
 
+struct EventLabel: View {
+    let accent: Color
+    let surface: Color
 
-## Overview
+    var body: some View {
+        Text("Golden hour")
+            .foregroundStyle(Ink(accent, on: surface))
+            .padding()
+            .background(surface, in: Capsule())
+    }
+}
+```
 
-- **Contrast Optimization** - Generate colors that meet WCAG accessibility standards
-- **Dynamic Color Adaptation** - Colors that work beautifully in light and dark themes
-- **Mathematical Color Analysis** - Precise luminance, brightness, and contrast calculations
-- **Smart Color Generation** - Create contrasting shades and optimized color combinations
-- **Font Weight Optimization** - Improved readability through accessibility-first recommendations
+<img src="resources/examples/Ink.png" width="640" alt="Orange on peach starts at 2.715 to 1. Ink chooses a darker orange that reaches 4.522 to 1.">
 
+## Choose a foreground
+
+| Style | Behaviour |
+| --- | --- |
+| `Ink(on: surface)` | Picks the stronger of black and white. |
+| `Ink(accent, on: surface)` | Keeps the accent when possible and preserves its hue during adjustment. |
+| `Ink(of: surface)` | Starts with the surface colour itself. |
+| `Ink(accent, on: surface, for: .graphic)` | Uses the target for a meaningful graphic or control. |
+| `Ink(accent, on: wash, over: canvas)` | Composites a translucent background over an opaque canvas first. |
+
+Ink is a `ShapeStyle`. Use it in a fill, stroke or foreground. Your own `.ink` colour remains available.
+
+## Define an app preset
+
+```swift
+extension Ink.Configuration {
+    static let eventTitle = Self(
+        target: .ratio(6, increased: 7),
+        preservation: .high,
+        direction: .preferDarker
+    )
+}
+
+Text("Studio visit")
+    .foregroundStyle(Ink(accent, on: surface, using: .eventTitle))
+
+CalendarView()
+    .inkConfiguration(.eventTitle)
+    .inkAccessibility(.automatic)
+```
+
+For a single style, chain `.preservation(.init(chroma: 0.75))`, `.direction(.preferLighter)` or `.accessibility(.disabled)` directly on Ink. The [guide](docs/Ink.md) covers precedence, custom strategies, accessibility and experimental font weights.
+
+## Inspect the result
+
+```swift
+@Environment(\.self) private var environment
+
+// Inside a view, supply the same environment the style will use.
+let before = Ink.measure(accent, against: surface, in: environment)
+let result = Ink.resolve(accent, against: surface, in: environment)
+```
+
+Read `result?.passingColor` when you need a verified match. A missing backing produces no result. An impossible target produces a result with `meetsTarget == false` and the strongest available colour. For an enhanced text target on mid-grey, even black and white may fall short.
 
 ## Installation
 
-```swift
-dependencies: [
-    .package(url: "https://github.com/Aeastr/Garnish.git", from: "1.0.0")
-]
-```
+Open [InkPlayground](Playground/InkPlayground.xcworkspace) in Xcode. Select the InkPlayground scheme to compare colours, adjust chroma and preview increased contrast. Run `swift test` from the package root for the numerical and SwiftUI tests.
 
-To try the combined changes from all published branches, choose **Branch** in Xcode
-and enter `dev`, or use this dependency in `Package.swift`.
+In Xcode, add this checkout as a local package and choose **Ink**. The library has no external dependencies. It uses Swift 5.9 or later and supports iOS 17, macOS 14, tvOS 17, watchOS 10 and visionOS 1 or later. The example app targets OS 26.
+
+For [development builds](CONTRIBUTING.md#testing-with-dev) once this revision is published, the repository URL remains unchanged. Select the Ink product from the local checkout until the branch contains it.
 
 ```swift
 .package(url: "https://github.com/Aeastr/Garnish.git", branch: "dev")
 ```
 
-Update the package in Xcode or run `swift package update Garnish` to pick up the
-[latest development changes](CONTRIBUTING.md#testing-with-dev).
+[SwiftLint](https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml) · [Report an issue](https://github.com/Aeastr/Garnish/issues/new/choose)
 
-See **[Getting Started](docs/Getting-Started.md)** for detailed setup instructions.
-
-
-## Usage
-
-```swift
-import Garnish
-
-// Generate accessible text color for any background
-let textColor = Garnish.contrastingColor(.primary, against: backgroundColor) ?? .primary
-
-// Create a contrasting shade of the same color
-let shade = Garnish.contrastingShade(of: .blue) ?? .blue
-
-// Check accessibility compliance
-let isAccessible = Garnish.hasGoodContrast(foreground, background)
-```
-
-See **[Documentation](docs/)** for the full API reference.
-
-
-## Playground
-
-Garnish includes a demo app to explore its features. Open the Xcode workspace, select `GarnishPlayground`, and run.
-
-![Garnish Base Demo](resources/examples/GarnishBaseDemo.png)
-
-
-## How It Works
-
-Garnish uses WCAG 2.1 luminance calculations to determine optimal contrast ratios. The core algorithm calculates relative luminance using the sRGB color space formula, then generates contrasting colors that meet accessibility thresholds (4.5:1 for AA, 7:1 for AAA compliance).
-
-
-## Contributing
-
-Start with the [contribution guide](CONTRIBUTING.md) to [report an issue](https://github.com/Aeastr/Garnish/issues/new/choose), choose a branch or open a pull request.
-
-
-## License
-
-MIT. See [LICENSE](LICENSE) for details.
+This is a breaking replacement for Garnish. Projects that use Garnish or GarnishExpansion should remain on their existing version until migrated. [Migration notes](docs/Ink.md#moving-from-garnish) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)

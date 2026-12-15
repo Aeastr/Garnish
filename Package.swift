@@ -3,41 +3,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "Garnish",
+    name: "Ink",
     platforms: [
-        .iOS(.v14),
-        .macOS(.v14),
-        .tvOS(.v14),
-        .watchOS(.v7),
-        .visionOS(.v1)
+        .iOS(.v17), .macOS(.v14), .tvOS(.v17), .watchOS(.v10), .visionOS(.v1)
     ],
     products: [
-        .library(
-            name: "Garnish",
-            targets: ["Garnish"]
-        ),
-        .library(
-            name: "GarnishExpansion",
-            targets: ["GarnishExpansion"]
-        ),
-    ],
-    dependencies: [
-        .package(url: "https://github.com/Aeastr/Chronicle.git", from: "3.0.0")
+        .library(name: "Ink", targets: ["Ink"])
     ],
     targets: [
-        .target(
-            name: "Garnish",
-            dependencies: [
-                .product(name: "Chronicle", package: "Chronicle")
-            ]
-        ),
-        .target(
-            name: "GarnishExpansion",
-            dependencies: ["Garnish"]
-        ),
-        .testTarget(
-            name: "GarnishTests",
-            dependencies: ["Garnish"]
-        ),
+        .target(name: "Ink"),
+        .testTarget(name: "InkTests", dependencies: ["Ink"])
     ]
 )

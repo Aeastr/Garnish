@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Script to add standard headers to all Swift files in the Garnish project
+# Script to add standard headers to all Swift files in the Ink project
 
 set -euo pipefail
 
@@ -12,8 +12,8 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # Default values (can be overridden by environment variables or arguments)
-AUTHOR="${GARNISH_AUTHOR:-Garnish Contributors}"
-COPYRIGHT_HOLDER="${GARNISH_COPYRIGHT:-Garnish Contributors}"
+AUTHOR="${INK_AUTHOR:-Ink Contributors}"
+COPYRIGHT_HOLDER="${INK_COPYRIGHT:-Ink Contributors}"
 YEAR=$(date +%Y)
 
 # Parse arguments
@@ -34,13 +34,13 @@ while [[ $# -gt 0 ]]; do
         --help)
             echo "Usage: $0 [options]"
             echo "Options:"
-            echo "  --author NAME          Set the author name (default: Garnish Contributors)"
-            echo "  --copyright HOLDER     Set the copyright holder (default: Garnish Contributors)"
+            echo "  --author NAME          Set the author name (default: Ink Contributors)"
+            echo "  --copyright HOLDER     Set the copyright holder (default: Ink Contributors)"
             echo "  --year YEAR           Set the year (default: current year)"
             echo ""
             echo "You can also set environment variables:"
-            echo "  GARNISH_AUTHOR         Default author name"
-            echo "  GARNISH_COPYRIGHT      Default copyright holder"
+            echo "  INK_AUTHOR         Default author name"
+            echo "  INK_COPYRIGHT      Default copyright holder"
             exit 0
             ;;
         *)
@@ -85,13 +85,7 @@ add_header() {
         echo "" >> "$file.tmp"  # This adds the blank line after the header
     else
         # Fallback to inline template - detect module from path
-        if [[ "$file" =~ /GarnishTheme/ ]]; then
-            MODULE="GarnishTheme"
-        elif [[ "$file" =~ /GarnishExpansion/ ]]; then
-            MODULE="GarnishExpansion"
-        else
-            MODULE="Garnish"
-        fi
+        MODULE="Ink"
 
         cat > "$file.tmp" << EOF
 //

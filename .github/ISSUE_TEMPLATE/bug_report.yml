@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in Garnish
+description: Report a bug in Ink
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for taking the time to report a bug! Please fill out the form below.
 
-        Report compiler crashes and Xcode or SDK issues through [Apple Feedback Assistant](https://feedbackassistant.apple.com). If they affect Garnish, [include the feedback ID](https://github.com/Aeastr/Garnish/blob/main/CONTRIBUTING.md#apple-feedback-assistant-swiftxcode-bugs).
+        Report compiler crashes and Xcode or SDK issues through [Apple Feedback Assistant](https://feedbackassistant.apple.com). If they affect Ink, [include the feedback ID](https://github.com/Aeastr/Garnish/blob/main/CONTRIBUTING.md#apple-feedback-assistant-swiftxcode-bugs).
 
   - type: checkboxes
     id: prerequisites
@@ -17,7 +17,7 @@ body:
       options:
         - label: I have searched existing issues to ensure this bug hasn't been reported
           required: true
-        - label: I have checked whether the issue also occurs outside Garnish
+        - label: I have checked whether the issue also occurs outside Ink
           required: true
 
   - type: textarea
@@ -48,15 +48,15 @@ body:
       description: Minimal code snippet that reproduces the issue
       render: swift
       placeholder: |
-        import Garnish
+        import Ink
         import SwiftUI
 
-        let shade = Garnish.contrastingShade(of: .blue, targetRatio: 4.5)
+        let shade = Ink(of: .blue, for: .text)
 
   - type: input
-    id: garnish-version
+    id: ink-version
     attributes:
-      label: Garnish Version
+      label: Ink Version
       description: Include a tag or the branch and resolved commit.
       placeholder: "0.1.0"
     validations:

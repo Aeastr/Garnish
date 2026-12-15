@@ -1,0 +1,106 @@
+{
+  "features": [
+    "refractivity",
+    "specular-location"
+  ],
+  "fill": "system-light",
+  "groups": [
+    {
+      "name": "Lens",
+      "layers": [
+        {
+          "name": "Lens",
+          "image-name": "lens.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-gray:0.88000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-gray:0.39000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-gray:0.40000,1.00000"
+              }
+            }
+          ],
+          "opacity": 0.47
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 2
+      },
+      "specular": "inside",
+      "translucency": {
+        "enabled": true,
+        "value": 1
+      },
+      "blur-material": 0,
+      "refractivity": {
+        "enabled": true,
+        "depth": 0.34,
+        "strength": 0.47
+      }
+    },
+    {
+      "name": "Shade",
+      "layers": [
+        {
+          "name": "Shade",
+          "image-name": "shade.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-gray:0.08000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-gray:0.94000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-gray:1.00000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "specular": "inside",
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      },
+      "blur-material": 0.08,
+      "refractivity": {
+        "enabled": true,
+        "depth": 0.16,
+        "strength": 0.11
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

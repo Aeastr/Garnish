@@ -1,6 +1,6 @@
-# Contributing to Garnish
+# Contributing to Ink
 
-Garnish helps apps choose readable colors. A useful contribution starts with
+Ink helps apps choose readable colors. A useful contribution starts with
 a concrete example, such as finding a shade of blue that stands out against
 the original blue, or adapting a red foreground to a blue background.
 
@@ -11,7 +11,7 @@ reproduce a problem and give contributors room to ask questions.
 
 ## How to Report Issues
 
-### GitHub Issues (Garnish Bugs)
+### GitHub Issues (Ink Bugs)
 
 [Search existing issues](https://github.com/Aeastr/Garnish/issues?q=is%3Aissue)
 before opening a [bug report](https://github.com/Aeastr/Garnish/issues/new?template=bug_report.yml).
@@ -27,14 +27,14 @@ requests outside the current scope. Explain the decision when closing a report.
 
 ### Apple Feedback Assistant (Swift/Xcode Bugs)
 
-Try reproducing compiler crashes and SDK issues in a project without Garnish.
+Try reproducing compiler crashes and SDK issues in a project without Ink.
 Check [Swift issues](https://github.com/swiftlang/swift/issues) and the
 [Apple Developer Forums](https://developer.apple.com/forums/). File a minimal
 example through [Apple Feedback Assistant](https://feedbackassistant.apple.com).
 Include toolchain and platform versions, the build destination, reproduction
 steps, diagnostics and any workaround.
 
-If the issue affects Garnish, open a bug report with the feedback ID and
+If the issue affects Ink, open a bug report with the feedback ID and
 workaround. Maintainers can add `upstream-bug`. Reference the feedback ID in
 code comments so the workaround can be revisited.
 
@@ -48,7 +48,7 @@ changes before implementing them.
 
 ## Getting Started
 
-1. [Fork Garnish](https://github.com/Aeastr/Garnish/fork) and clone your fork.
+1. [Fork Ink](https://github.com/Aeastr/Garnish/fork) and clone your fork.
 2. Choose a [base branch](#branch-strategy) and create a focused working branch.
    For a compatible fix, replace `YOUR-USERNAME` below with your GitHub login.
 
@@ -68,12 +68,17 @@ changes before implementing them.
 ## Development Setup
 
 Open [Package.swift](Package.swift) in Xcode. The manifest specifies Swift
-tools 5.9 and the deployment targets. Use a toolchain with Swift Testing
+tools 5.9 and the deployment targets. Use a toolchain with XCTest
 for the test suite. Install SwiftLint with `brew install swiftlint`.
 
 ## Coding Guidelines
 
-- Let Garnish calculate colors and contrast. Callers choose their background,
+- Keep public types under `Ink` and prefix view modifiers with `ink`. Leave
+  static color names on `ShapeStyle` free for app-defined assets.
+- Keep the numerical engine independent of the SwiftUI environment. Verify
+  every suggested color after gamut mapping and RGB rounding.
+
+- Let Ink calculate colors and contrast. Callers choose their background,
   apply colors and control layout.
 - Keep public APIs small and use names that describe the calculation. Delegate
   convenience extensions to shared implementations. Keep WCAG luminance and
@@ -100,7 +105,7 @@ exercise the [playground](Playground/) in light and dark mode.
 
 ## Documentation
 
-Update API comments, [guides](docs/), [README examples](README.md#usage)
+Update API comments, [guides](docs/), [README examples](README.md#choose-a-foreground)
 and the playground when the behavior they describe changes. Include migration
 steps for existing clients when needed.
 
