@@ -1,205 +1,209 @@
 # Contributing to Garnish
 
-Thank you for your interest in contributing to Garnish! This guide outlines the design principles, architectural decisions, and contribution standards that maintain the package's focus and quality.
+Garnish helps apps choose readable colors. A useful contribution starts with
+a concrete example, such as finding a shade of blue that stands out against
+the original blue, or adapting a red foreground to a blue background.
 
-## 🎯 Core Philosophy
+## Code of Conduct
 
-### The Central Question
-Garnish exists to answer one fundamental question:
-> **"I have this color, what color should I display against it?"**
+Keep issues, reviews and discussions respectful and welcoming. Explain how to
+reproduce a problem and give contributors room to ask questions.
 
-Everything in this package should serve this core purpose. If a feature doesn't directly answer this question, it likely doesn't belong in Garnish.
+## How to Report Issues
 
-### Primary Use Cases
-1. **Monochromatic Contrast**: "I have blue, give me a shade of blue that looks good against blue"
-2. **Bi-chromatic Contrast**: "I have blue and red, which version of red looks best against this blue?"
+### GitHub Issues (Garnish Bugs)
 
-## 🚫 Responsibility Boundaries
+[Search existing issues](https://github.com/Aeastr/Garnish/issues?q=is%3Aissue)
+before opening a [bug report](https://github.com/Aeastr/Garnish/issues/new?template=bug_report.yml).
+Include the package tag or resolved commit, Xcode and Swift versions, OS and
+device. Give the smallest Swift example that reproduces the problem. Include
+input colors, color space, appearance, target ratio, expected result and actual
+result where relevant. Logs and screenshots can help with dynamic colors.
 
-### What Garnish SHOULD Do
-- ✅ Calculate optimal colors for contrast
-- ✅ Provide WCAG-compliant accessibility measurements
-- ✅ Offer mathematical color utilities (luminance, brightness, contrast ratios)
-- ✅ Return color values for developers to use
+Bug reports start with `bug` and `triage`. Maintainers can ask for a smaller
+reproduction, link duplicates and remove `triage` after the initial review.
+Use `backlog` for accepted work awaiting scheduling and `not planned` for
+requests outside the current scope. Explain the decision when closing a report.
 
-### What Garnish SHOULD NOT Do
-- ❌ Apply colors to UI elements automatically
-- ❌ Make styling decisions for developers
-- ❌ Provide SwiftUI modifiers that control layout/appearance
-- ❌ Assume default values for user-specific contexts (like background colors)
-- ❌ Take responsibility for UI implementation details
+### Apple Feedback Assistant (Swift/Xcode Bugs)
 
-### The Golden Rule
-**Garnish calculates, developers apply.** 
+Try reproducing compiler crashes and SDK issues in a project without Garnish.
+Check [Swift issues](https://github.com/swiftlang/swift/issues) and the
+[Apple Developer Forums](https://developer.apple.com/forums/). File a minimal
+example through [Apple Feedback Assistant](https://feedbackassistant.apple.com).
+Include toolchain and platform versions, the build destination, reproduction
+steps, diagnostics and any workaround.
 
-Garnish should provide the "what" (which color to use), but never the "how" (how to apply it to UI).
+If the issue affects Garnish, open a bug report with the feedback ID and
+workaround. Maintainers can add `upstream-bug`. Reference the feedback ID in
+code comments so the workaround can be revisited.
 
-## 🏗️ Architecture Principles
+## How to Propose Features
 
-### API Design
-1. **Focused Core Classes**
-   - `Garnish`: Main class for the two primary use cases
-   - `GarnishMath`: Utility functions for color mathematics
-   - `GarnishColor`: Color manipulation utilities
+Search [Discussions](https://github.com/Aeastr/Garnish/discussions) and
+existing issues. Open a [feature request](https://github.com/Aeastr/Garnish/issues/new?template=feature_request.yml)
+with the use case, proposed solution, Swift API sketch, alternatives and
+impact on current callers. The form adds `enhancement`. Discuss larger API
+changes before implementing them.
 
-2. **Extensions for Convenience**
-   - Extensions on `Color` and platform colors for convenience methods
-   - Extensions should delegate to core classes, not contain complex logic
-   - Single-purpose extensions are preferred over monolithic ones
+## Getting Started
 
-3. **Clear Naming Conventions**
-   - Method names should clearly indicate what they calculate
-   - Avoid ambiguous terms like "adjust" or "fix"
-   - Use descriptive parameters: `contrastingShade(of: color)` not `adjust(color)`
+1. [Fork Garnish](https://github.com/Aeastr/Garnish/fork) and clone your fork.
+2. Choose a [base branch](#branch-strategy) and create a focused working branch.
+   For a compatible fix, replace `YOUR-USERNAME` below with your GitHub login.
 
-### Error Handling
-- **Explicit over Silent**: Throw errors instead of returning defaults
-- **No Silent Fallbacks**: If something can't be calculated, fail explicitly
-- **Meaningful Errors**: Use `GarnishError` with descriptive messages
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/Garnish.git
+   cd Garnish
+   git remote add upstream https://github.com/Aeastr/Garnish.git
+   git fetch upstream
+   git switch --no-track -c fix/contrast-rounding upstream/main
+   ```
 
-### Mathematical Standards
-- **WCAG 2.1 Compliance**: All contrast calculations must follow WCAG standards
-- **Single Source of Truth**: One canonical implementation for each calculation
-- **Consistent Algorithms**: Use the same luminance/brightness calculations throughout
+3. Make the change, run the relevant checks and commit with a clear message
+   such as `fix(contrast): preserve precision at the AA threshold`.
+4. Run `git push -u origin HEAD` and open a pull request against the base
+   branch in `Aeastr/Garnish`. Use a draft while the work is in progress.
 
-## 📁 File Organization
+## Development Setup
 
-### Current Structure
-```
-Sources/Garnish/
-├── Garnish.swift              # Main class with core use cases
-├── GarnishMath.swift          # Mathematical utilities
-├── GarnishColor.swift         # Color manipulation utilities
-├── GarnishError.swift         # Error definitions
-├── Extensions/                # Convenience extensions
-│   ├── ColorExtensions.swift
-│   ├── UIColorExtensions.swift
-│   ├── ColorConvenienceExtensions.swift
-│   └── FontExtensions.swift
-└── Deprecated/                # Legacy APIs with migration paths
-    ├── README.md
-    └── [deprecated files]
-```
+Open [Package.swift](Package.swift) in Xcode. The manifest specifies Swift
+tools 5.9 and the deployment targets. Use a toolchain with Swift Testing
+for the test suite. Install SwiftLint with `brew install swiftlint`.
 
-### Organization Principles
-- **Separation of Concerns**: Each file has a single, clear purpose
-- **Logical Grouping**: Related functionality stays together
-- **Clear Boundaries**: Public API separate from internal utilities
+## Coding Guidelines
 
-## 🔄 Deprecation Strategy
+- Let Garnish calculate colors and contrast. Callers choose their background,
+  apply colors and control layout.
+- Keep public APIs small and use names that describe the calculation. Delegate
+  convenience extensions to shared implementations. Keep WCAG luminance and
+  contrast calculations consistent across platforms.
+- Document parameters, results and failure cases. Preserve the API's error
+  or optional return contract. Avoid silent fallback colors.
+- Mark deprecated APIs with `@available`, explain the replacement and show a
+  before-and-after example. Document breaking changes in the release notes.
 
-### When to Deprecate
-- Functions that violate responsibility boundaries
-- APIs that encourage misuse of the package
-- Methods that assume user context (like default backgrounds)
-- Features that drift from the core purpose
+### Code Style
 
-### How to Deprecate
-1. **Move to `Deprecated/` folder**
-2. **Add `@available(*, deprecated)` attribute**
-3. **Provide clear migration path with before/after examples**
-4. **Explain WHY it was deprecated**
-5. **Update changelog with reasoning**
+Run `swiftlint lint --config .swiftlint.yml` at the repository root. The
+[configuration](.swiftlint.yml) covers Sources and Tests. Warnings are advisory.
+Errors fail the check. For automatic fixes, run
+`swiftlint lint --fix --config .swiftlint.yml` and review the diff.
 
-### Migration Paths
-Always provide concrete examples:
+## Running Tests
+
+Run `swift test` on macOS. Add regression cases under [Tests](Tests/) for
+public behavior, invalid inputs and values on either side of a contrast
+threshold. Test color relationships and ratios across appearances. For
+platform-specific changes, build for the affected destinations in Xcode and
+exercise the [playground](Playground/) in light and dark mode.
+
+## Documentation
+
+Update API comments, [guides](docs/), [README examples](README.md#usage)
+and the playground when the behavior they describe changes. Include migration
+steps for existing clients when needed.
+
+## Pull Request Process
+
+### Branch Strategy
+
+| Change | Start from and target | Working branch example |
+| --- | --- | --- |
+| Compatible feature or fix | `main` | `feat/palette-contrast`, `fix/contrast-rounding` |
+| Documentation or maintenance | The branch the change applies to | `docs/color-examples`, `chore/update-ci` |
+| Work for a coordinated major release | Active `version/<major>` branch | `feat/color-space-selection` |
+
+Use short-lived branches with lowercase, hyphenated descriptions. For a
+major release, create a temporary branch such as `version/2` from `main` when
+the cycle starts. Merge related PRs there and port applicable fixes from
+`main` through separate PRs. When ready, open a release PR from `version/2`
+to `main`, validate the merged revision, tag it and retire the version branch.
+
+`main` requires a pull request with zero required approvals. Both `main` and
+`dev` block deletion and force pushes.
+
+### Testing with dev
+
+Use the [SwiftPM branch dependency](README.md#installation) to test multiple
+changes together. Keep PRs pointed at `main` or the active version branch.
+A branch pushed to this repository can reach `dev` before its PR is reviewed,
+even if the PR is a draft. Branches that exist only in forks are excluded.
+
+[Sync dev](https://github.com/Aeastr/Garnish/actions/workflows/sync-dev.yml)
+merges `main` first and then the other published branches into the existing
+`dev` history. It runs on pushes outside `dev` and checks twice an hour for
+older branches that lack the workflow. Maintainers can also run it manually.
+
+The workflow pushes once, after every merge succeeds. On conflict, the
+published `dev` stays unchanged. Inspect the failed run for the conflicting
+branch and files. In a clean checkout, fetch the latest refs, start from
+`origin/dev`, merge `origin/main` and replay the branches shown in the log.
+Resolve and test the merge, push the result to `dev` without force and rerun
+Sync dev. Deleting a branch leaves its changes in `dev`. Revert them
+explicitly when necessary.
+
+### Standard Pull Requests
+
+Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Link the issue,
+explain the behavior change, list checks and results, and describe compatibility
+or migration impact. Keep each PR focused and respond to review feedback.
+Use `type(scope): description` for the squash title. Mark breaking changes
+with `!` before the colon and include `BREAKING CHANGE:` in the squash body.
+
+### Development Snapshots
+
+After a PR merges into `version/<major>`, [Version Snapshot](https://github.com/Aeastr/Garnish/actions/workflows/pre-release.yml)
+publishes a prerelease at the merge revision and comments on the PR with
+the SwiftPM dependency. Tags follow `version-<major>-YYYYMMDD-HHMMSS-sha`
+using UTC. Replace the example tag below with the one from the PR.
+
 ```swift
-// ❌ Old way (deprecated):
-Text("Hello").garnish(.blue, on: .all)
-
-// ✅ New way:
-let contrastingColor = Garnish.contrastingShade(of: .blue)
-Text("Hello").foregroundColor(contrastingColor).background(.blue)
+.package(url: "https://github.com/Aeastr/Garnish.git", revision: "version-2-20261211-143022-a1b2c3d")
 ```
 
-## 🧪 Testing Guidelines
+### Choosing a Release Version
 
-### What to Test
-- All public API methods
-- Error conditions and edge cases
-- Cross-platform compatibility
-- WCAG compliance of calculations
-- Deprecated API migration paths
+Compare the changes since the last stable tag and choose the largest required
+bump. Reset all digits to its right to zero.
 
-### What NOT to Test
-- Internal implementation details
-- UI application of colors (that's the user's responsibility)
-- Specific color values (focus on relationships and ratios)
+| Bump | Example starting at 1.0.0 |
+| --- | --- |
+| Major | 2.0.0 removes a public API or raises a deployment requirement. |
+| Minor | 1.1.0 adds a compatible contrast calculation. |
+| Patch | 1.0.1 restores documented rounding behavior. |
 
-## 📝 Documentation Standards
+Docs, tests, examples and CI changes can wait for the next package release.
 
-### Code Documentation
-- Every public method must have comprehensive documentation
-- Include parameter descriptions and return value explanations
-- Provide usage examples for complex methods
-- Document error conditions
+### Official Releases
 
-### README and Guides
-- Focus on the core use cases
-- Provide clear, practical examples
-- Explain the philosophy behind design decisions
-- Include migration guides for major changes
+1. Include the proposed version and compatibility impact in the PR to `main`.
+2. Validate tests, supported deployment targets, the playground, documentation
+   and migration steps. Complete review and merge.
+3. Validate the merged revision on `main`. Tag that commit and draft a
+   [GitHub release](https://github.com/Aeastr/Garnish/releases) manually.
+   Summarize features, fixes, breaking changes and upgrade steps.
 
-## 🚀 Contribution Process
+## Continuous Integration
 
-### Before Contributing
-1. **Understand the Core Purpose**: Does your contribution serve the fundamental question?
-2. **Check Responsibility Boundaries**: Are you calculating colors or applying them?
-3. **Review Existing APIs**: Is there already a way to achieve this?
-4. **Consider Alternatives**: Could this be better served by an extension or separate package?
+SwiftLint runs on pull requests to `main` and `version/*`. The iOS Build and
+Tests workflows are currently disabled. When enabled, Build produces simulator
+artifacts and Tests runs them after a successful build from this repository.
+Record local checks on every PR. Maintainers can enable Claude mentions on
+issues and reviews by configuring the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.
 
-### Proposing New Features
-1. **Start with the Use Case**: What specific color calculation problem does this solve?
-2. **Justify the Addition**: Why does this belong in Garnish vs. user code?
-3. **Design the API**: How does it fit with existing patterns?
-4. **Consider Maintenance**: Will this create ongoing complexity?
+### Snapshot Recovery
 
-### Code Review Checklist
-- [ ] Does this serve the core purpose?
-- [ ] Does it respect responsibility boundaries?
-- [ ] Is the API clear and well-documented?
-- [ ] Are errors handled explicitly?
-- [ ] Is it tested appropriately?
-- [ ] Does it follow naming conventions?
+If snapshot creation fails, check the workflow logs, remote tag and release
+before retrying. If only the comment failed, share the existing release link.
+Keep published tags immutable.
 
-## ⚠️ Common Pitfalls
+### Hotfix Releases
 
-### Feature Creep
-- **Problem**: Adding features because they're "related to colors"
-- **Solution**: Always ask "Does this answer the core question?"
+Branch from `main` with `fix/<description>`, open a PR to `main` and publish
+a patch after validation. Port the fix to any affected version branch.
 
-### Responsibility Overreach
-- **Problem**: Making UI decisions for developers
-- **Solution**: Provide calculations, let developers apply them
+### Recovery
 
-### Silent Failures
-- **Problem**: Returning default values when calculations fail
-- **Solution**: Throw explicit errors with helpful messages
-
-### Inconsistent Math
-- **Problem**: Multiple implementations of the same calculation
-- **Solution**: Single source of truth in `GarnishMath`
-
-## 📞 Getting Help
-
-If you're unsure whether a contribution fits Garnish's philosophy:
-1. Open an issue describing the use case
-2. Explain how it serves the core purpose
-3. Discuss the API design before implementation
-4. Consider if it belongs in a separate package
-
-## 🎉 Recognition
-
-Contributors who help maintain Garnish's focused design and clear boundaries are especially valued. Quality over quantity - a small, focused contribution that respects the package's philosophy is more valuable than a large feature that creates scope creep.
-
----
-
-## 💙 Thank You
-
-Thanks for taking the time to understand Garnish's philosophy and for helping keep it focused on its core purpose. Your thoughtful contributions make a difference!
-
-Happy coding! 🎨
-
----
-
-*Remember: Garnish is a tool for color calculations, not a UI framework. Keep it focused, keep it clear, and keep it useful for its core purpose.*
+Revert incorrect merges through a new PR to the affected branch. Correct a
+published release with a new version and a new tag.
