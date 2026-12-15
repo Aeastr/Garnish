@@ -13,6 +13,7 @@
   <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/tvOS-14+-000000?logo=apple" alt="tvOS 14+"></a>
   <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/watchOS-7+-000000?logo=apple" alt="watchOS 7+"></a>
   <a href="https://developer.apple.com"><img src="https://img.shields.io/badge/visionOS-1+-000000?logo=apple" alt="visionOS 1+"></a>
+  <a href="https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml"><img src="https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml/badge.svg" alt="SwiftLint"></a>
 </p>
 
 | <img src="resources/icons/autoContrast.png" width="64"> | <img src="resources/icons/colorMath.png" width="64"> | <img src="resources/icons/colorAnalysis.png" width="64"> |
@@ -37,6 +38,16 @@ dependencies: [
     .package(url: "https://github.com/Aeastr/Garnish.git", from: "1.0.0")
 ]
 ```
+
+To try the combined changes from all published branches, choose **Branch** in Xcode
+and enter `dev`, or use this dependency in `Package.swift`.
+
+```swift
+.package(url: "https://github.com/Aeastr/Garnish.git", branch: "dev")
+```
+
+Update the package in Xcode or run `swift package update Garnish` to pick up the
+[latest development changes](CONTRIBUTING.md#testing-with-dev).
 
 See **[Getting Started](docs/Getting-Started.md)** for detailed setup instructions.
 
@@ -73,7 +84,7 @@ Garnish uses WCAG 2.1 luminance calculations to determine optimal contrast ratio
 
 ## Contributing
 
-Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Start with the [contribution guide](CONTRIBUTING.md) to [report an issue](https://github.com/Aeastr/Garnish/issues/new/choose), choose a branch or open a pull request.
 
 
 ## License
