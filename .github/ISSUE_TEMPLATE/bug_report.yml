@@ -1,0 +1,135 @@
+name: Bug Report
+description: Report a bug in Garnish
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the form below.
+
+        Report compiler crashes and Xcode or SDK issues through [Apple Feedback Assistant](https://feedbackassistant.apple.com). If they affect Garnish, [include the feedback ID](https://github.com/Aeastr/Garnish/blob/main/CONTRIBUTING.md#apple-feedback-assistant-swiftxcode-bugs).
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      options:
+        - label: I have searched existing issues to ensure this bug hasn't been reported
+          required: true
+        - label: I have checked whether the issue also occurs outside Garnish
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of the bug
+      placeholder: What happened? What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps to reproduce the behavior
+      placeholder: |
+        1. Choose foreground and background colors and specify the color space.
+        2. Call the affected API with the target ratio and appearance.
+        3. Compare the returned color or ratio with the expected result.
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Code Sample
+      description: Minimal code snippet that reproduces the issue
+      render: swift
+      placeholder: |
+        import Garnish
+        import SwiftUI
+
+        let shade = Garnish.contrastingShade(of: .blue, targetRatio: 4.5)
+
+  - type: input
+    id: garnish-version
+    attributes:
+      label: Garnish Version
+      description: Include a tag or the branch and resolved commit.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: xcode-version
+    attributes:
+      label: Xcode Version
+      placeholder: "27.1"
+    validations:
+      required: true
+
+  - type: input
+    id: swift-version
+    attributes:
+      label: Swift Version
+      placeholder: "6.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS (Device)
+        - iOS (Simulator)
+        - macOS
+        - tvOS
+        - watchOS
+        - visionOS
+        - macOS (Catalyst)
+        - macOS (Designed for iPad)
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS Version
+      placeholder: "iOS 18.2 / macOS 15.2"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Device model or simulator name
+      placeholder: "iPhone 16 Pro / iPhone 16 Pro Simulator"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Logs
+      description: Any relevant console output (wrap in code block)
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Videos
+      description: If applicable, add screenshots or screen recordings
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround
+      description: Have you found a workaround? If so, please share it.
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Any other context about the problem
