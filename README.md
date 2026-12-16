@@ -31,29 +31,31 @@ Try your own colours in the [Ink playground](Playground/InkPlayground.xcworkspac
 
 ## Installation
 
-Ink is hosted in the Garnish repository. Use the `dev` branch to try Ink before its first stable release. Tags through `0.1.0` provide the older Garnish libraries.
-
 ### Xcode
 
-1. Choose **File → Add Package Dependencies** and enter `https://github.com/Aeastr/Garnish.git`.
-2. Set **Dependency Rule** to **Branch** and enter `dev`.
-3. Add the **Ink** product to your app target and use `import Ink` in your Swift files.
+Choose **File → Add Package Dependencies** and enter `https://github.com/Aeastr/Garnish.git`. Select **Up to Next Major Version** from `1.0.0` and add **Ink** to your app target.
 
 ### Swift Package Manager
 
-Add this entry to the package’s `dependencies` array in `Package.swift`.
+Add Ink to your dependencies in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/Aeastr/Garnish.git", branch: "dev")
+.package(url: "https://github.com/Aeastr/Garnish.git", from: "1.0.0")
 ```
 
-Add the product to your target’s `dependencies` array. SwiftPM derives the package identity from the repository URL.
+Then add the **Ink** product to your target’s dependencies.
 
 ```swift
 .product(name: "Ink", package: "Garnish")
 ```
 
-The [development branch](CONTRIBUTING.md#testing-with-dev) can include unreviewed changes. Once Ink 1.0.0 is tagged, choose **Up to Next Major Version** from `1.0.0` in Xcode or replace `branch: "dev"` with `from: "1.0.0"` in SwiftPM.
+### Trying unreleased changes
+
+Use `dev` to try new features and fixes before they’re released. They may change or be removed before the next release. In Xcode, choose **Branch** and enter `dev`. In SwiftPM, use the following dependency.
+
+```swift
+.package(url: "https://github.com/Aeastr/Garnish.git", branch: "dev")
+```
 
 Already using Garnish? Follow the [migration guide](docs/Ink.md#moving-from-garnish).
 
