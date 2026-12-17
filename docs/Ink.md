@@ -91,6 +91,65 @@ extension Ink.Configuration {
 }
 ```
 
+## Experimental APCA
+
+Ink normally chooses and adjusts foregrounds using WCAG 2.2 ratios. The experimental `.experimentalAPCA(minimumLc:increased:)` modifier switches one style to the Advanced Perceptual Contrast Algorithm (APCA 0.0.98G). The API and algorithm may change. Existing styles, `Ink.measure`, `Ink.resolve` and the font weight experiment keep their WCAG behaviour.
+
+### Choose a target
+
+Lc measures lightness contrast. Positive values mean dark text on a lighter background, negative values mean light text on a darker background, and very low contrast is reported as zero. Ink tests the **absolute value** against the requested minimum. Swapping the two colours can change both sign and magnitude.
+
+Choose a target for the typeface, size, weight and reading task. See the [APCA typography guidance](https://github.com/Myndex/SAPC-APCA/blob/master/documentation/APCA_in_a_Nutshell.md). Ink cannot infer typography from a shape style. The values 60 and 75 below illustrate the API. There is no fixed conversion from WCAG ratios to Lc. Check the rendered text at the sizes your app supports.
+
+```swift
+let blue = Color(.sRGB, red: 51/255, green: 117/255, blue: 251/255)
+let badge = Ink(on: blue).experimentalAPCA(minimumLc: 60, increased: 75)
+
+Text("Badge")
+    .foregroundStyle(badge)
+    .padding()
+    .background(blue, in: .rect(cornerRadius: 10))
+```
+
+Use a finite, positive minimum. An optional `increased` value must be finite and at least as high. Ink uses it when Increase Contrast is on and the style follows that setting. Omitting it keeps the target fixed. Reduce Transparency and the [accessibility overrides](#presets-and-scope) still apply.
+
+### Inspect the choice
+
+Pass the view's `@Environment(\.self)` value to inspect the same colours SwiftUI uses. The static measurement takes the foreground first and performs no adjustment.
+
+```swift
+let before = Ink.Experimental.APCA.measure(.white, against: blue, in: environment)
+if let result = badge.result(in: environment) {
+    print(result.lc, result.minimumLc, result.meetsTarget)
+    print(result.ratio, Ink.Requirement.text.isMet(by: result.ratio))
+}
+```
+
+| Foreground on `#3375FB` | WCAG ratio | Signed Lc | Meets Lc 60 | Meets Lc 75 |
+| --- | ---: | ---: | --- | --- |
+| Black | 5.08:1 | +36.2 | No | No |
+| White | 4.14:1 | −73.3 | Yes | No |
+
+At Lc 60 the badge draws white. At Lc 75 it still draws white, the strongest available foreground, with `adjustment == .fallback`, `meetsTarget == false` and nil `passingColor` and `passingForeground`. Invalid targets also produce this fallback. If the target is required, change the background and remeasure. For WCAG requirements, use the default style or separately check `ratio`. APCA provides no WCAG pass guarantee.
+
+### Preserve a colour or use numeric inputs
+
+Start with `Ink(tint, on: fill)` to retain a passing tint or `Ink(of: fill)` for a shade of the fill. Ink reuses its [compositing and OKLab search](#measurement-and-adjustment), scoring candidates by Lc magnitude. The result includes `originalLc` when there was a seed. Direction, preservation, strong neutrals and maximum contrast still apply. The explicit Lc target replaces any ratio requirement, including `for:`. A `.custom` strategy receives a WCAG requirement, so APCA skips that callback and uses adaptive adjustment.
+
+```swift
+let fill = Ink.SRGB(red: 0.27, green: 0.73, blue: 0.72)
+if let surface = Ink.Surface(on: fill) {
+    let seed = Ink.SRGB(red: 0.18, green: 0.59, blue: 0.56)
+    let before = Ink.Experimental.APCA.measure(seed, on: surface)
+    let result = Ink.Experimental.APCA.resolve(seed, on: surface, minimumLc: 60)
+    print(before, result.lc, result.adjustment)
+}
+```
+
+As with WCAG, a translucent background needs an opaque canvas. Without one the style draws with `.primary` and measurement and inspection return nil. The playground's **Compare experimental APCA** switch shows both metrics on each output. Its Lc stepper stays fixed while you change WCAG roles or preview Increase Contrast.
+
+Ink calculates signed Lc in Swift using Andrew Somers’ APCA 0.0.98G constants. See the [formula in Color.js](https://github.com/color-js/color.js/blob/main/src/contrast/APCA.js) and the [reference test values](https://github.com/Myndex/apca-w3/blob/master/test/test.html).
+
 ## Experimental font weights
 
 ```swift

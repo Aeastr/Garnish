@@ -43,6 +43,8 @@ struct InkPlayground: View {
     @State private var strongNeutrals = false
     @State private var increase = false
     @State private var followSystem = true
+    @State private var compareAPCA = false
+    @State private var minimumLc = 60.0
 
     private var style: Ink {
         let requirement = increase ? content.target.increased : content.target
@@ -83,10 +85,18 @@ struct InkPlayground: View {
                 .labelsHidden()
                 .pickerStyle(.segmented)
                 if let result = style.result(in: environment) {
-                    Comparison(example: example, result: result, style: style, content: content)
+                    let apca = style.experimentalAPCA(minimumLc: minimumLc)
+                    Comparison(example: example, result: result, style: style, content: content,
+                               apca: compareAPCA ? apca.result(in: environment) : nil)
                 }
                 Divider()
                 VStack(spacing: 14) {
+                    Toggle("Compare experimental APCA", isOn: $compareAPCA)
+                    if compareAPCA {
+                        Stepper("APCA target · Lc \(Int(minimumLc))", value: $minimumLc, in: 15...105, step: 5)
+                        Text("The Lc target stays fixed. Content and Increase Contrast set the WCAG target.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                     ColorPicker("Background", selection: $background, supportsOpacity: false)
                     if mode == .pair {
                         ColorPicker("Preferred foreground", selection: $preferred)
@@ -126,6 +136,7 @@ struct Comparison: View {
     let result: Ink.Result
     let style: Ink
     let content: InkPlayground.Content
+    let apca: Ink.Experimental.APCA.Result?
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
@@ -133,23 +144,45 @@ struct Comparison: View {
             ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         VStack(alignment: .leading, spacing: 20) {
             layout {
-                if let original = result.original, let ratio = result.originalRatio {
-                    sample("Original", color: original, ratio: ratio, style: original.color)
+                if let apca, let surface = Ink.Surface(on: result.background) {
+                    sample("WCAG", color: result.foreground, ratio: result.ratio, style: style,
+                           lc: Ink.Experimental.APCA.measure(result.foreground, on: surface))
+                    sample("APCA", color: apca.foreground, ratio: apca.ratio, style: apca.color,
+                           lc: apca.lc, lcTarget: apca.minimumLc)
                 } else {
-                    let other: Ink.SRGB = result.foreground == .black ? .white : .black
-                    if let surface = Ink.Surface(on: result.background) {
-                        sample("Alternative", color: other, ratio: surface.measure(other), style: other.color)
-                    }
+                    original
+                    sample(result.meetsTarget ? "Ink" : "Best available",
+                           color: result.foreground, ratio: result.ratio, style: style)
                 }
-                sample(result.meetsTarget ? "Ink" : "Best available",
-                       color: result.foreground, ratio: result.ratio, style: style)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Target \(result.target.minimumRatio.formatted()):1", systemImage: "scope")
-                    .font(.headline)
-                Text(explanation)
-                if result.opacityChanged && result.adjustment != .opacity { Text("Ink also increased the foreground opacity.") }
+            if let apca {
+                Text("Each label is checked against its own target. Negative Lc means light on dark.")
+                if !apca.meetsTarget {
+                    Text("APCA shows the strongest available colour. Change the background to reach this Lc target.")
+                }
+            } else {
+                explanationView
             }
+        }
+    }
+
+    @ViewBuilder private var original: some View {
+        if let original = result.original, let ratio = result.originalRatio {
+            sample("Original", color: original, ratio: ratio, style: original.color)
+        } else {
+            let other: Ink.SRGB = result.foreground == .black ? .white : .black
+            if let surface = Ink.Surface(on: result.background) {
+                sample("Alternative", color: other, ratio: surface.measure(other), style: other.color)
+            }
+        }
+    }
+
+    private var explanationView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Target \(result.target.minimumRatio.formatted()):1", systemImage: "scope")
+                .font(.headline)
+            Text(explanation)
+            if result.opacityChanged && result.adjustment != .opacity { Text("Ink also increased the foreground opacity.") }
         }
     }
 
@@ -165,8 +198,9 @@ struct Comparison: View {
         }
     }
 
-    private func sample(_ title: String, color: Ink.SRGB, ratio: Double, style: some ShapeStyle) -> some View {
-        let passes = result.target.isMet(by: ratio)
+    private func sample(_ title: String, color: Ink.SRGB, ratio: Double, style: some ShapeStyle,
+                        lc: Double? = nil, lcTarget: Double? = nil) -> some View {
+        let passes = lcTarget.map { abs(lc ?? 0) >= $0 } ?? result.target.isMet(by: ratio)
         let channels = [color.red, color.green, color.blue] + (color.opacity == 1 ? [] : [color.opacity])
         let hex = channels.map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined()
         return VStack(alignment: .leading, spacing: 9) {
@@ -186,6 +220,14 @@ struct Comparison: View {
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(.primary.opacity(0.12)))
             .accessibilityHidden(true)
             Text("\(ratio, specifier: "%.3f"):1").font(.title2.bold().monospacedDigit())
+            if let lc {
+                Text("Lc \(lc, specifier: "%+.2f")").monospacedDigit()
+                if let lcTarget {
+                    Text("Target Lc \(Int(lcTarget))")
+                } else {
+                    Text("Target \(result.target.minimumRatio.formatted()):1")
+                }
+            }
             Label(passes ? "Pass" : "Below target", systemImage: passes ? "checkmark.circle.fill" : "xmark.circle")
             Text("#" + hex).font(.body.monospaced()).textSelection(.enabled)
         }

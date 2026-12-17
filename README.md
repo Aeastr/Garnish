@@ -127,6 +127,29 @@ let result = Ink.resolve(event.tint, against: background, in: environment)
 
 Pass the view’s `@Environment(\.self)` to resolve dynamic colours. If even black and white fall short, `result?.passingColor` is `nil`.
 
+## Experimental APCA
+
+Ink uses WCAG 2.2 by default. To try the [Advanced Perceptual Contrast Algorithm (APCA)](docs/Ink.md#experimental-apca) on one label, add `.experimentalAPCA(minimumLc:)` to its Ink style.
+
+```swift
+let blue = Color(.sRGB, red: 51/255, green: 117/255, blue: 251/255)
+
+Text("Badge").foregroundStyle(Ink(on: blue)).padding().background(blue)
+Text("Badge").foregroundStyle(Ink(on: blue).experimentalAPCA(minimumLc: 60))
+    .padding().background(blue)
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/apca-dark.png">
+  <img src="assets/apca-light.png" width="700" alt="On blue, Ink picks black at 5.08:1 and APCA picks white at Lc −73.3. APCA lightens Backup complete and falls back to black for Field notes at Lc +58.2.">
+</picture>
+
+On blue, black has the higher WCAG ratio. APCA favours white because its lightness contrast has the larger magnitude. The minus sign means light text on a darker background. White reaches the example target of Lc 60 but falls short of 4.5:1.
+
+For **Field notes**, even black reaches only Lc 58.2. Check `result(in:)` before relying on a target. Choose Lc for the actual font size and weight. The [APCA guide](docs/Ink.md#experimental-apca) covers measurement, fallback and Increase Contrast.
+
+Turn on **Compare experimental APCA** in the [playground](Playground/InkPlayground.xcworkspace) to try both styles on the same colours.
+
 ## Experimental font weights
 
 [`Ink.Experimental.fontWeight`](docs/Ink.md#experimental-font-weights) suggests a weight you can apply with `.fontWeight(_:)`. Each example starts with a Light caption and shows Ink’s suggestion underneath at the default Dynamic Type size.
