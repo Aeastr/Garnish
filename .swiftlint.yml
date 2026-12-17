@@ -1,0 +1,11 @@
+excluded:
+  - .build
+  - DerivedData
+
+# OKLab axes and APCA lightness contrast.
+identifier_name:
+  excluded: [a, b, lc]
+
+# Public types are scoped under Ink, including Experimental.Recommendation.Reason.
+nesting:
+  type_level: 3

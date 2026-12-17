@@ -182,7 +182,9 @@ struct Comparison: View {
             Label("Target \(result.target.minimumRatio.formatted()):1", systemImage: "scope")
                 .font(.headline)
             Text(explanation)
-            if result.opacityChanged && result.adjustment != .opacity { Text("Ink also increased the foreground opacity.") }
+            if result.opacityChanged && result.adjustment != .opacity {
+                Text("Ink also increased the foreground opacity.")
+            }
         }
     }
 
@@ -190,7 +192,8 @@ struct Comparison: View {
         switch result.adjustment {
         case .fallback: "Even black and white fall short. Change the background to reach this target."
         case .unchanged: "The original already meets this target."
-        case .maximumContrast: result.foreground == .black ? "Black gives the strongest contrast." : "White gives the strongest contrast."
+        case .maximumContrast:
+            result.foreground == .black ? "Black gives the strongest contrast." : "White gives the strongest contrast."
         case .lighter: "A lighter shade meets the target."
         case .darker: "A darker shade meets the target."
         case .opacity: "The same RGB values work at higher opacity."

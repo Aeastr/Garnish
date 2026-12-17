@@ -29,8 +29,8 @@ public extension Ink {
             self.opacity = unit(opacity)
         }
 
-        static func linear(_ v: Double) -> Double {
-            v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        static func linear(_ value: Double) -> Double {
+            value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
 
         /// WCAG 2.2 luminance of the channels alone. Use Surface.measure for translucent layers.
@@ -69,19 +69,19 @@ struct OKLab {
     }
 
     func squaredDistance(to other: OKLab) -> Double {
-        let dl = lightness - other.lightness, da = a - other.a, db = b - other.b
-        return dl * dl + da * da + db * db
+        let deltaL = lightness - other.lightness, deltaA = a - other.a, deltaB = b - other.b
+        return deltaL * deltaL + deltaA * deltaA + deltaB * deltaB
     }
 
     /// Gamut map at fixed lightness and hue, then quantise so an exported RGB triplet still passes.
     func color(lightness: Double, chroma: Double, opacity: Double) -> Ink.SRGB {
         typealias RGB = SIMD3<Double>
         func linear(_ scale: Double) -> RGB {
-            let x = a * scale, y = b * scale
-            func cube(_ v: Double) -> Double { v * v * v }
-            let long = cube(lightness + 0.3963377774 * x + 0.2158037573 * y)
-            let medium = cube(lightness - 0.1055613458 * x - 0.0638541728 * y)
-            let short = cube(lightness - 0.0894841775 * x - 1.2914855480 * y)
+            let scaledA = a * scale, scaledB = b * scale
+            func cube(_ value: Double) -> Double { value * value * value }
+            let long = cube(lightness + 0.3963377774 * scaledA + 0.2158037573 * scaledB)
+            let medium = cube(lightness - 0.1055613458 * scaledA - 0.0638541728 * scaledB)
+            let short = cube(lightness - 0.0894841775 * scaledA - 1.2914855480 * scaledB)
             return RGB(4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
                        -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
                        -0.0041960863 * long - 0.7034186147 * medium + 1.7076147010 * short)
@@ -96,8 +96,8 @@ struct OKLab {
             }
             rgb = linear(low)
         }
-        func encoded(_ v: Double) -> Double {
-            let channel = v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4) - 0.055
+        func encoded(_ value: Double) -> Double {
+            let channel = value <= 0.0031308 ? 12.92 * value : 1.055 * pow(value, 1 / 2.4) - 0.055
             return (channel * 255).rounded() / 255
         }
         return Ink.SRGB(red: encoded(rgb.x), green: encoded(rgb.y), blue: encoded(rgb.z), opacity: opacity)

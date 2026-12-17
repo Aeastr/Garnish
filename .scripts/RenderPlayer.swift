@@ -78,14 +78,23 @@ struct PlayerGrid: View {
         let data = try Data(contentsOf: source.appendingPathComponent("AlbumCatalog.json"))
         let albums = try JSONDecoder().decode([Album].self, from: data)
         // Flat player backgrounds chosen from the palettes of the three covers.
-        let playlist: [(String, String, Color)] = [
-            ("Brat", "360", Color(.sRGB, red: 0.67, green: 0.91, blue: 0.16)),
-            ("ILoveMyComputer", "iPod Touch", Color(.sRGB, red: 0.19, green: 0.21, blue: 0.27)),
-            ("RayOfLight", "Ray of Light", Color(.sRGB, red: 0.48, green: 0.81, blue: 0.87))
+        struct Selection {
+            let name: String
+            let track: String
+            let background: Color
+        }
+        let playlist = [
+            Selection(name: "Brat", track: "360",
+                      background: Color(.sRGB, red: 0.67, green: 0.91, blue: 0.16)),
+            Selection(name: "ILoveMyComputer", track: "iPod Touch",
+                      background: Color(.sRGB, red: 0.19, green: 0.21, blue: 0.27)),
+            Selection(name: "RayOfLight", track: "Ray of Light",
+                      background: Color(.sRGB, red: 0.48, green: 0.81, blue: 0.87))
         ]
         let songs = playlist.map { entry in
-            let (name, track, background) = entry
-            let album = albums.first { $0.artwork == "PreviewAlbum" + name }!
+            let track = entry.track
+            let background = entry.background
+            let album = albums.first { $0.artwork == "PreviewAlbum" + entry.name }!
             precondition(album.tracks.contains { $0.title == track })
             let url = source.appendingPathComponent("AlbumArtwork.xcassets/\(album.artwork).imageset/cover.jpg")
             let cover = NSImage(contentsOf: url)!

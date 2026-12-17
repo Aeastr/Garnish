@@ -59,10 +59,17 @@ public extension Ink {
             let opaque = preferences.reducedTransparency && policy.reducedTransparency == .automatic
             let target = increase ? configuration.target.increased : configuration.target
             let choice = choose(preferred, using: configuration, opaque: opaque, target: target,
-                                score: measure, passes: target.isMet)
+                                metric: Metric(score: measure, passes: target.isMet))
             return Result(foreground: choice.color, background: background, target: target,
                           ratio: measure(choice.color), original: preferred, originalRatio: preferred.map(measure),
                           adjustment: choice.adjustment)
+        }
+
+        internal struct Metric {
+            let score: (SRGB) -> Double
+            let passes: (Double) -> Bool
+
+            func accepts(_ color: SRGB) -> Bool { passes(score(color)) }
         }
 
         // Both metrics use the same gamut, direction, opacity and fallback rules.
@@ -72,59 +79,59 @@ public extension Ink {
             using configuration: Configuration,
             opaque: Bool,
             target: Requirement?,
-            score: (SRGB) -> Double,
-            passes: (Double) -> Bool
+            metric: Metric
         ) -> (color: SRGB, adjustment: Adjustment) {
-            let strongest: SRGB = score(.black) >= score(.white) ? .black : .white
-            guard passes(score(strongest)) else {
+            let strongest: SRGB = metric.score(.black) >= metric.score(.white) ? .black : .white
+            guard metric.accepts(strongest) else {
                 return (strongest, .fallback)
             }
             guard let preferred, preferred.opacity > 0 else { return (strongest, .maximumContrast) }
             if case .maximumContrast = configuration.strategy { return (strongest, .maximumContrast) }
 
             let seed = opaque ? preferred.opaque : preferred
-            if passes(score(seed)) {
+            if metric.accepts(seed) {
                 return (seed, seed == preferred ? .unchanged : .opacity)
             }
             if let target, case .custom(let propose) = configuration.strategy,
                let proposed = propose(seed, self, target) {
                 let candidate = opaque ? proposed.opaque : proposed
-                if passes(score(candidate)) { return (candidate, .custom) }
+                if metric.accepts(candidate) { return (candidate, .custom) }
             }
 
             // Preserve opacity whenever it permits a solution. Otherwise retry the original hue opaque.
             let lab = OKLab(seed)
-            if let match = adjusted(lab, opacity: seed.opacity, configuration: configuration,
-                                    score: score, passes: passes) {
+            if let match = adjusted(lab, opacity: seed.opacity, configuration: configuration, metric: metric) {
                 return (match.color, match.adjustment)
             }
             if seed.opacity < 1 {
-                if passes(score(seed.opaque)) {
-                    // Keep RGB unchanged and increase alpha by the smallest passing 8-bit step.
-                    var low = Int((seed.opacity * 255).rounded(.down)), high = 255
-                    func candidate(_ byte: Int) -> SRGB {
-                        SRGB(red: seed.red, green: seed.green, blue: seed.blue, opacity: Double(byte) / 255)
-                    }
-                    while high - low > 1 {
-                        let mid = (high + low) / 2
-                        if passes(score(candidate(mid))) { high = mid } else { low = mid }
-                    }
-                    return (candidate(high), .opacity)
+                if metric.accepts(seed.opaque) {
+                    return (minimumOpacity(for: seed, metric: metric), .opacity)
                 }
-                if let match = adjusted(lab, opacity: 1, configuration: configuration,
-                                    score: score, passes: passes) {
+                if let match = adjusted(lab, opacity: 1, configuration: configuration, metric: metric) {
                     return (match.color, match.adjustment)
                 }
             }
             return (strongest, .fallback)
         }
 
+        // The opaque seed passes. Find the smallest passing 8-bit alpha step without changing RGB.
+        private func minimumOpacity(for seed: SRGB, metric: Metric) -> SRGB {
+            func candidate(_ byte: Int) -> SRGB {
+                SRGB(red: seed.red, green: seed.green, blue: seed.blue, opacity: Double(byte) / 255)
+            }
+            var low = Int((seed.opacity * 255).rounded(.down)), high = 255
+            while high - low > 1 {
+                let mid = (high + low) / 2
+                if metric.accepts(candidate(mid)) { high = mid } else { low = mid }
+            }
+            return candidate(high)
+        }
+
         private func adjusted(
             _ lab: OKLab,
             opacity: Double,
             configuration: Configuration,
-            score: (SRGB) -> Double,
-            passes: (Double) -> Bool
+            metric: Metric
         ) -> (color: SRGB, adjustment: Adjustment)? {
             let strength: Double
             if case .strongNeutrals = configuration.strategy {
@@ -140,13 +147,13 @@ public extension Ink {
                     lab.color(lightness: value, chroma: configuration.preservation.chroma, opacity: opacity)
                 }
                 var best = SRGB(red: endpoint, green: endpoint, blue: endpoint, opacity: opacity)
-                guard passes(score(best)) else { return nil }
+                guard metric.accepts(best) else { return nil }
                 var near = lab.lightness, far = endpoint
                 // Keep a measured passing candidate, including when only the endpoint can pass.
                 for _ in 0..<16 {
                     let mid = (near + far) / 2
                     let color = candidate(mid)
-                    if passes(score(color)) {
+                    if metric.accepts(color) {
                         best = color
                         far = mid
                     } else {
@@ -155,7 +162,7 @@ public extension Ink {
                 }
                 if strength > 0 {
                     let stronger = candidate(far + (endpoint - far) * strength)
-                    if score(stronger) >= score(best) { return stronger }
+                    if metric.score(stronger) >= metric.score(best) { return stronger }
                 }
                 return best
             }

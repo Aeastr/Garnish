@@ -19,18 +19,24 @@ final class APCATests: XCTestCase {
 
     func testSignedReferenceValues() throws {
         // https://github.com/Myndex/apca-w3/blob/master/test/test.html
-        let pairs: [(Int, Int, Double, Double)] = [
-            (0x888888, 0xffffff, 63.056469930209424, -68.54146436644962),
-            (0x000000, 0xaaaaaa, 58.146262578561334, -56.24113336839742),
-            (0x112233, 0xddeeff, 91.66830811481631, -93.06770049484275),
-            (0x112233, 0x444444, 8.32326136957393, -7.526878460278154)
+        struct Reference {
+            let dark: Int
+            let light: Int
+            let forward: Double
+            let reverse: Double
+        }
+        let pairs = [
+            Reference(dark: 0x888888, light: 0xffffff, forward: 63.056469930209424, reverse: -68.54146436644962),
+            Reference(dark: 0x000000, light: 0xaaaaaa, forward: 58.146262578561334, reverse: -56.24113336839742),
+            Reference(dark: 0x112233, light: 0xddeeff, forward: 91.66830811481631, reverse: -93.06770049484275),
+            Reference(dark: 0x112233, light: 0x444444, forward: 8.32326136957393, reverse: -7.526878460278154)
         ]
-        for (dark, light, forward, reverse) in pairs {
-            let a = try XCTUnwrap(Ink.Surface(on: rgb(dark)))
-            let b = try XCTUnwrap(Ink.Surface(on: rgb(light)))
-            XCTAssertEqual(APCA.measure(rgb(dark), on: b), forward, accuracy: 1e-9)
-            XCTAssertEqual(APCA.measure(rgb(light), on: a), reverse, accuracy: 1e-9)
-            XCTAssertEqual(APCA.measure(rgb(light), on: b), 0)
+        for pair in pairs {
+            let dark = try XCTUnwrap(Ink.Surface(on: rgb(pair.dark)))
+            let light = try XCTUnwrap(Ink.Surface(on: rgb(pair.light)))
+            XCTAssertEqual(APCA.measure(rgb(pair.dark), on: light), pair.forward, accuracy: 1e-9)
+            XCTAssertEqual(APCA.measure(rgb(pair.light), on: dark), pair.reverse, accuracy: 1e-9)
+            XCTAssertEqual(APCA.measure(rgb(pair.light), on: light), 0)
         }
         let white = try XCTUnwrap(Ink.Surface(on: .white))
         XCTAssertEqual(APCA.measure(rgb(0xfefefe), on: white), 0)

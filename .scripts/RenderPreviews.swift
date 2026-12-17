@@ -1,5 +1,6 @@
 // Run from the repository root on macOS after building Ink.
-// swiftc -I .build/debug Playground/InkPlayground/Example.swift .scripts/RenderPreviews.swift .build/debug/Ink.o -o /tmp/ink-gallery && /tmp/ink-gallery
+// swiftc -I .build/debug Playground/InkPlayground/Example.swift \
+//   .scripts/RenderPreviews.swift .build/debug/Ink.o -o /tmp/ink-gallery && /tmp/ink-gallery
 import AppKit
 import Ink
 import SwiftUI

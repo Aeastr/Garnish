@@ -77,8 +77,8 @@ public extension Ink.Experimental {
             let valid = minimumLc.isFinite && minimumLc > 0
                 && (increased.map { $0.isFinite && $0 >= minimumLc } ?? true)
             let contrast = Contrast(background: surface.background)
-            let choice = surface.choose(preferred, using: configuration, opaque: opaque, target: nil,
-                                        score: { abs(contrast.lc($0)) }, passes: { valid && $0 >= target })
+            let metric = Ink.Surface.Metric(score: { abs(contrast.lc($0)) }, passes: { valid && $0 >= target })
+            let choice = surface.choose(preferred, using: configuration, opaque: opaque, target: nil, metric: metric)
             return Result(foreground: choice.color, background: surface.background, original: preferred,
                           adjustment: choice.adjustment, lc: contrast.lc(choice.color),
                           originalLc: preferred.map(contrast.lc), minimumLc: target,
@@ -87,9 +87,9 @@ public extension Ink.Experimental {
 
         /// The same decision used to draw the style, or nil for an unresolved background.
         public func result(in environment: EnvironmentValues) -> Result? {
-            guard let (surface, seed, settings) = style.inputs(in: environment) else { return nil }
-            return Self.resolve(seed, on: surface, minimumLc: minimumLc, increased: increased,
-                                using: settings, preferences: .init(in: environment))
+            guard let inputs = style.inputs(in: environment) else { return nil }
+            return Self.resolve(inputs.seed, on: inputs.surface, minimumLc: minimumLc, increased: increased,
+                                using: inputs.settings, preferences: .init(in: environment))
         }
 
         public func resolve(in environment: EnvironmentValues) -> Color {
@@ -102,26 +102,27 @@ public extension Ink.Experimental {
 // Cache the background term throughout the OKLab search.
 private struct Contrast {
     let background: Ink.SRGB
-    let y: Double
+    let backgroundLuminance: Double
 
     init(background: Ink.SRGB) {
         self.background = background
-        y = Self.luminance(background)
+        backgroundLuminance = Self.luminance(background)
     }
 
-    private static func luminance(_ c: Ink.SRGB) -> Double {
-        let value = 0.2126729 * pow(c.red, 2.4) + 0.7151522 * pow(c.green, 2.4) + 0.072175 * pow(c.blue, 2.4)
+    private static func luminance(_ color: Ink.SRGB) -> Double {
+        let value = 0.2126729 * pow(color.red, 2.4) + 0.7151522 * pow(color.green, 2.4)
+            + 0.072175 * pow(color.blue, 2.4)
         return value + pow(max(0, 0.022 - value), 1.414)
     }
 
     func lc(_ foreground: Ink.SRGB) -> Double {
         let text = Self.luminance(foreground.over(background))
-        guard abs(y - text) >= 0.0005 else { return 0 }
-        if text < y {
-            let raw = 1.14 * (pow(y, 0.56) - pow(text, 0.57))
+        guard abs(backgroundLuminance - text) >= 0.0005 else { return 0 }
+        if text < backgroundLuminance {
+            let raw = 1.14 * (pow(backgroundLuminance, 0.56) - pow(text, 0.57))
             return raw < 0.1 ? 0 : (raw - 0.027) * 100
         }
-        let raw = 1.14 * (pow(y, 0.65) - pow(text, 0.62))
+        let raw = 1.14 * (pow(backgroundLuminance, 0.65) - pow(text, 0.62))
         return raw > -0.1 ? 0 : (raw + 0.027) * 100
     }
 }

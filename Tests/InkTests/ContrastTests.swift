@@ -15,8 +15,8 @@ import SwiftUI
 final class ContrastTests: XCTestCase {
     typealias SRGB = Ink.SRGB
     private func gray(_ byte: Int) -> SRGB {
-        let v = Double(byte) / 255
-        return SRGB(red: v, green: v, blue: v)
+        let value = Double(byte) / 255
+        return SRGB(red: value, green: value, blue: value)
     }
 
     func testWCAGReferenceValues() throws {

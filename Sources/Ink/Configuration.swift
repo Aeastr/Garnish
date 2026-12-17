@@ -82,7 +82,9 @@ public extension Ink {
         }
 
         public static let automatic = Self()
-        public static let disabled = Self(increasedContrast: .disabled, reducedTransparency: .disabled, boldText: .disabled)
+        public static let disabled = Self(
+            increasedContrast: .disabled, reducedTransparency: .disabled, boldText: .disabled
+        )
     }
 
     /// System settings supplied explicitly to the standalone engine, or by SwiftUI for a style.
