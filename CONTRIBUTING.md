@@ -13,8 +13,8 @@ reproduce a problem and give contributors room to ask questions.
 
 ### GitHub Issues (Ink Bugs)
 
-[Search existing issues](https://github.com/Aeastr/Garnish/issues?q=is%3Aissue)
-before opening a [bug report](https://github.com/Aeastr/Garnish/issues/new?template=bug_report.yml).
+[Search existing issues](https://github.com/Aeastr/Ink/issues?q=is%3Aissue)
+before opening a [bug report](https://github.com/Aeastr/Ink/issues/new?template=bug_report.yml).
 Include the package tag or resolved commit, Xcode and Swift versions, OS and
 device. Give the smallest Swift example that reproduces the problem. Include
 input colors, color space, appearance, target ratio, expected result and actual
@@ -40,22 +40,22 @@ code comments so the workaround can be revisited.
 
 ## How to Propose Features
 
-Search [Discussions](https://github.com/Aeastr/Garnish/discussions) and
-existing issues. Open a [feature request](https://github.com/Aeastr/Garnish/issues/new?template=feature_request.yml)
+Search [Discussions](https://github.com/Aeastr/Ink/discussions) and
+existing issues. Open a [feature request](https://github.com/Aeastr/Ink/issues/new?template=feature_request.yml)
 with the use case, proposed solution, Swift API sketch, alternatives and
 impact on current callers. The form adds `enhancement`. Discuss larger API
 changes before implementing them.
 
 ## Getting Started
 
-1. [Fork Ink](https://github.com/Aeastr/Garnish/fork) and clone your fork.
+1. [Fork Ink](https://github.com/Aeastr/Ink/fork) and clone your fork.
 2. Choose a [base branch](#branch-strategy) and create a focused working branch.
    For a compatible fix, replace `YOUR-USERNAME` below with your GitHub login.
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/Garnish.git
-   cd Garnish
-   git remote add upstream https://github.com/Aeastr/Garnish.git
+   git clone https://github.com/YOUR-USERNAME/Ink.git
+   cd Ink
+   git remote add upstream https://github.com/Aeastr/Ink.git
    git fetch upstream
    git switch --no-track -c fix/contrast-rounding upstream/main
    ```
@@ -63,7 +63,7 @@ changes before implementing them.
 3. Make the change, run the relevant checks and commit with a clear message
    such as `fix(contrast): preserve precision at the AA threshold`.
 4. Run `git push -u origin HEAD` and open a pull request against the base
-   branch in `Aeastr/Garnish`. Use a draft while the work is in progress.
+   branch in `Aeastr/Ink`. Use a draft while the work is in progress.
 
 ## Development Setup
 
@@ -127,7 +127,7 @@ changes together. Keep PRs pointed at `main` or the active version branch.
 A branch pushed to this repository can reach `dev` before its PR is reviewed,
 even if the PR is a draft. Branches that exist only in forks are excluded.
 
-[Sync dev](https://github.com/Aeastr/Garnish/actions/workflows/sync-dev.yml)
+[Sync dev](https://github.com/Aeastr/Ink/actions/workflows/sync-dev.yml)
 merges `main` first and then the other published branches into the existing
 `dev` history. It runs on pushes outside `dev` and checks twice an hour for
 older branches that lack the workflow. Maintainers can also run it manually.
@@ -150,13 +150,13 @@ with `!` before the colon and include `BREAKING CHANGE:` in the squash body.
 
 ### Development Snapshots
 
-After a PR merges into `version/<major>`, [Version Snapshot](https://github.com/Aeastr/Garnish/actions/workflows/pre-release.yml)
+After a PR merges into `version/<major>`, [Version Snapshot](https://github.com/Aeastr/Ink/actions/workflows/pre-release.yml)
 publishes a prerelease at the merge revision and comments on the PR with
 the SwiftPM dependency. Tags follow `version-<major>-YYYYMMDD-HHMMSS-sha`
 using UTC. Replace the example tag below with the one from the PR.
 
 ```swift
-.package(url: "https://github.com/Aeastr/Garnish.git", revision: "version-2-20261211-143022-a1b2c3d")
+.package(url: "https://github.com/Aeastr/Ink.git", revision: "version-2-20261211-143022-a1b2c3d")
 ```
 
 ### Choosing a Release Version
@@ -178,12 +178,12 @@ Docs, tests, examples and CI changes can wait for the next package release.
 2. Validate tests, supported deployment targets, the playground, documentation
    and migration steps. Complete review and merge.
 3. Validate the merged revision on `main`. Tag that commit and draft a
-   [GitHub release](https://github.com/Aeastr/Garnish/releases) manually.
+   [GitHub release](https://github.com/Aeastr/Ink/releases) manually.
    Summarize features, fixes, breaking changes and upgrade steps.
 
 ## Continuous Integration
 
-[Build and Tests](https://github.com/Aeastr/Garnish/actions/workflows/build.yml)
+[Build and Tests](https://github.com/Aeastr/Ink/actions/workflows/build.yml)
 runs on an iPhone simulator for PRs ready for review against `main` or
 `version/*` that change the package, tests or workflow. Drafts and
 documentation-only changes skip the run. Failed runs save the Xcode result

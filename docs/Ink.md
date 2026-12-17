@@ -106,7 +106,11 @@ let suggestion = Ink.Experimental.fontWeight(
 
 Read `weight` for a SwiftUI font weight and `reason` for the heuristic. Ink considers small text styles, Dynamic Type, Bold Text and the distance to the target. The cap may limit the suggestion. Ink measures the original colours, and a heavier weight never changes `meetsTarget`. Check the actual typeface and layout.
 
-## Moving from Garnish
+<a id="moving-from-garnish"></a>
+
+## Migration
+
+When upgrading from Garnish, update the package URL to `https://github.com/Aeastr/Ink.git` and follow the [installation instructions](../README.md#installation).
 
 | Previous call | Ink equivalent |
 | --- | --- |

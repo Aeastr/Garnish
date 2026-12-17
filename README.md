@@ -54,20 +54,20 @@ Choose **Try an example** in the [Ink playground](Playground/InkPlayground.xcwor
 
 ### Xcode
 
-Choose **File → Add Package Dependencies** and enter `https://github.com/Aeastr/Garnish.git`. Select **Up to Next Major Version** from `1.0.0` and add **Ink** to your app target.
+Choose **File → Add Package Dependencies** and enter `https://github.com/Aeastr/Ink.git`. Select **Up to Next Major Version** from `1.0.0` and add **Ink** to your app target.
 
 ### Swift Package Manager
 
 Add Ink to your dependencies in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/Aeastr/Garnish.git", from: "1.0.0")
+.package(url: "https://github.com/Aeastr/Ink.git", from: "1.0.0")
 ```
 
 Then add the **Ink** product to your target’s dependencies.
 
 ```swift
-.product(name: "Ink", package: "Garnish")
+.product(name: "Ink", package: "Ink")
 ```
 
 ### Trying unreleased changes
@@ -75,10 +75,8 @@ Then add the **Ink** product to your target’s dependencies.
 Use `dev` to try new features and fixes before they’re released. They may change or be removed before the next release. In Xcode, choose **Branch** and enter `dev`. In SwiftPM, use the following dependency.
 
 ```swift
-.package(url: "https://github.com/Aeastr/Garnish.git", branch: "dev")
+.package(url: "https://github.com/Aeastr/Ink.git", branch: "dev")
 ```
-
-Already using Garnish? Follow the [migration guide](docs/Ink.md#moving-from-garnish).
 
 ## Usage
 
@@ -135,7 +133,7 @@ Pass the view’s `@Environment(\.self)` to resolve dynamic colours. If even bla
 - [Transparency and colour adjustment](docs/Ink.md#measurement-and-adjustment)
 - [Standalone calculations and custom strategies](docs/Ink.md#standalone-calculations-and-custom-strategies)
 - [Experimental font weights](docs/Ink.md#experimental-font-weights)
-- [Migrating from Garnish](docs/Ink.md#moving-from-garnish)
+- [Migration guide](docs/Ink.md#migration)
 
 ## Contributing
 
