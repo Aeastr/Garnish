@@ -127,12 +127,19 @@ let result = Ink.resolve(event.tint, against: background, in: environment)
 
 Pass the view’s `@Environment(\.self)` to resolve dynamic colours. If even black and white fall short, `result?.passingColor` is `nil`.
 
+## Experimental font weights
+
+[`Ink.Experimental.fontWeight`](docs/Ink.md#experimental-font-weights) suggests a weight you can apply with `.fontWeight(_:)`. Each example starts with a Light caption and shows Ink’s suggestion underneath at the default Dynamic Type size.
+
+<img src="assets/font-weights.png" width="834" alt="Ink suggests Regular at 7.45:1, Medium at 5.12:1 and Semibold at 3.84:1 for the same Light caption.">
+
+Changing the weight leaves the contrast ratio unchanged. The Semibold caption still falls short of the default 4.5:1 target.
+
 ## Documentation
 
 - [Presets and accessibility](docs/Ink.md#presets-and-scope)
 - [Transparency and colour adjustment](docs/Ink.md#measurement-and-adjustment)
 - [Standalone calculations and custom strategies](docs/Ink.md#standalone-calculations-and-custom-strategies)
-- [Experimental font weights](docs/Ink.md#experimental-font-weights)
 - [Migration guide](docs/Ink.md#migration)
 
 ## Contributing
