@@ -100,6 +100,8 @@ public extension Ink {
 
     enum Strategy: Sendable {
         case adaptive
+        /// Give failing neutrals more contrast while retaining the usual adjustment for vivid colours.
+        case strongNeutrals
         case maximumContrast
         /// Offer an alternative after a failed measurement. Ink checks it before accepting it.
         case custom(@Sendable (SRGB, Surface, Requirement) -> SRGB?)
@@ -130,6 +132,8 @@ public extension Ink {
         public static let preserveColor = Self()
         public static let balanced = Self(preservation: .balanced)
         public static let monochrome = Self(preservation: .monochrome)
+        /// Push adjusted greys towards black or white without changing the minimum ratio.
+        public static let strongNeutrals = Self(strategy: .strongNeutrals)
         public static let maximumContrast = Self(strategy: .maximumContrast)
     }
 }

@@ -31,6 +31,14 @@ Text("Departure")
     )
 ```
 
+Use `.strongNeutrals` when a grey that just meets the target looks too faint. For example, a white label on the playground’s yellow checkout button resolves to grey at 4.55:1 by default and near-black at 13.00:1 with this preset. Both use the same 4.5:1 minimum.
+
+```swift
+Ink(.white, on: yellow, using: .strongNeutrals)
+```
+
+When Ink needs to adjust lightness, this preset moves a neutral 60% of the remaining distance from the passing shade towards black or white in OKLab lightness. The effect fades linearly to zero at an original OKLCH chroma of 0.05. Ink checks the rounded result and keeps the original passing candidate if the extra adjustment would reduce contrast. Passing colours and opacity-only fixes keep their usual behaviour.
+
 An explicit `using:` preset replaces the inherited `.inkConfiguration`. A local `for:`, `.direction` or `.preservation` overrides that field. A direction preference allows a fallback to the other direction.
 
 Ink reads appearance and accessibility preferences each time SwiftUI resolves the style. It honours Increase Contrast and Reduce Transparency by default. Reduce Transparency makes the preferred foreground opaque. The caller controls the background and must still supply its actual backing. Bold Text informs the experimental weight recommendation.

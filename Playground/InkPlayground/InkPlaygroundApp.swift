@@ -34,21 +34,24 @@ struct InkPlayground: View {
     }
 
     @Environment(\.self) private var environment
-    @State private var background = Color(.sRGB, red: 1, green: 0.84, blue: 0.72)
-    @State private var preferred = Color(.sRGB, red: 0.92, green: 0.32, blue: 0.14)
+    @State private var example = Example.calendar
+    @State private var background = Example.calendar.background
+    @State private var preferred = Example.calendar.foreground
     @State private var mode = Mode.pair
     @State private var content = Content.text
     @State private var chroma = 1.0
+    @State private var strongNeutrals = false
     @State private var increase = false
     @State private var followSystem = true
 
     private var style: Ink {
         let requirement = increase ? content.target.increased : content.target
+        let preset: Ink.Configuration = strongNeutrals ? .strongNeutrals : .preserveColor
         let ink: Ink
         switch mode {
-        case .pair: ink = Ink(preferred, on: background, for: requirement)
-        case .shade: ink = Ink(of: background, for: requirement)
-        case .automatic: ink = Ink(on: background, for: requirement)
+        case .pair: ink = Ink(preferred, on: background, for: requirement, using: preset)
+        case .shade: ink = Ink(of: background, for: requirement, using: preset)
+        case .automatic: ink = Ink(on: background, for: requirement, using: preset)
         }
         return ink.preservation(.init(chroma: chroma))
             .accessibility(followSystem ? .automatic : .disabled)
@@ -57,14 +60,30 @@ struct InkPlayground: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Ink").font(.largeTitle.bold())
+                HStack {
+                    Text("Ink").font(.largeTitle.bold())
+                    Spacer()
+                    Menu("Try an example") {
+                        ForEach(Example.allCases, id: \.self) { item in
+                            Button(item.rawValue, systemImage: item.symbol) {
+                                example = item
+                                background = item.background
+                                preferred = item.foreground
+                                mode = .pair
+                                content = .text
+                                chroma = 1
+                            }
+                        }
+                    }
+                    .fixedSize()
+                }
                 Picker("Foreground", selection: $mode) {
                     ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
                 if let result = style.result(in: environment) {
-                    Comparison(result: result, style: style, content: content)
+                    Comparison(example: example, result: result, style: style, content: content)
                 }
                 Divider()
                 VStack(spacing: 14) {
@@ -77,6 +96,7 @@ struct InkPlayground: View {
                     }
                     .pickerStyle(.menu)
                     if mode != .automatic {
+                        Toggle("Strong neutrals", isOn: $strongNeutrals)
                         LabeledContent("Chroma") {
                             Slider(value: $chroma, in: 0...1)
                                 .accessibilityLabel("Chroma retention")
@@ -102,6 +122,7 @@ struct InkPlayground: View {
 }
 
 struct Comparison: View {
+    let example: Example
     let result: Ink.Result
     let style: Ink
     let content: InkPlayground.Content
@@ -151,9 +172,9 @@ struct Comparison: View {
         return VStack(alignment: .leading, spacing: 9) {
             Text(title).font(.headline)
             VStack(spacing: 10) {
-                Image(systemName: "sun.horizon.fill").font(.system(size: 44))
+                Image(systemName: example.symbol).font(.system(size: 44))
                 if content != .graphic {
-                    Text("Golden hour")
+                    Text(example.label)
                         .font(content == .large ? .title.bold() : .body)
                         .multilineTextAlignment(.center)
                 }

@@ -32,6 +32,39 @@ final class ContrastTests: XCTestCase {
         XCTAssertTrue(Ink.Requirement.text.isMet(by: white.measure(gray(118))))
     }
 
+    func testStrongNeutralsOnCheckoutButton() throws {
+        let yellow = try XCTUnwrap(Ink.Surface(on: SRGB(red: 1, green: 0.84, blue: 0.23)))
+        let standard = yellow.resolve(.white)
+        let strong = yellow.resolve(.white, using: .strongNeutrals)
+        XCTAssertEqual(standard.foreground, gray(95))
+        XCTAssertEqual(strong.target, standard.target)
+        XCTAssertEqual(strong.adjustment, .darker)
+        XCTAssertGreaterThan(strong.ratio, standard.ratio)
+        XCTAssertLessThan(strong.foreground.red, 0.15)
+        XCTAssertNotEqual(strong.foreground, .black)
+        XCTAssertEqual(strong.ratio, yellow.measure(strong.foreground))
+        XCTAssertEqual(yellow.resolve(gray(64), using: .strongNeutrals).adjustment, .unchanged)
+    }
+
+    func testStrongNeutralsFadeWithChroma() throws {
+        let night = try XCTUnwrap(Ink.Surface(on: SRGB(red: 0.10, green: 0.09, blue: 0.24)))
+        let purple = SRGB(red: 0.30, green: 0.20, blue: 0.52)
+        XCTAssertEqual(night.resolve(purple, using: .strongNeutrals), night.resolve(purple))
+        let grey = gray(50)
+        let tinted = SRGB(red: 0.2, green: 0.2, blue: 0.25)
+        let strong = night.resolve(grey, using: .strongNeutrals)
+        let subtle = night.resolve(tinted, using: .strongNeutrals)
+        XCTAssertEqual(strong.adjustment, .lighter)
+        XCTAssertGreaterThan(strong.ratio, subtle.ratio)
+        XCTAssertGreaterThan(subtle.ratio, night.resolve(tinted).ratio)
+        let translucent = SRGB(red: 0, green: 0, blue: 0, opacity: 0.85)
+        let increased = night.resolve(translucent, using: .strongNeutrals,
+                                      preferences: .init(increasedContrast: true))
+        XCTAssertEqual(increased.target, .enhancedText)
+        XCTAssertTrue(increased.meetsTarget)
+        XCTAssertEqual(increased.foreground.opacity, translucent.opacity)
+    }
+
     func testTargets() throws {
         XCTAssertTrue(Ink.Requirement.text.isMet(by: 4.5))
         XCTAssertFalse(Ink.Requirement.text.isMet(by: 4.5.nextDown))

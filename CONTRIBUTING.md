@@ -68,8 +68,7 @@ changes before implementing them.
 ## Development Setup
 
 Open [Package.swift](Package.swift) in Xcode. The manifest specifies Swift
-tools 5.9 and the deployment targets. Use a toolchain with XCTest
-for the test suite. Install SwiftLint with `brew install swiftlint`.
+tools 5.9 and the deployment targets. The tests use XCTest.
 
 ## Coding Guidelines
 
@@ -87,13 +86,6 @@ for the test suite. Install SwiftLint with `brew install swiftlint`.
   or optional return contract. Avoid silent fallback colors.
 - Mark deprecated APIs with `@available`, explain the replacement and show a
   before-and-after example. Document breaking changes in the release notes.
-
-### Code Style
-
-Run `swiftlint lint --config .swiftlint.yml` at the repository root. The
-[configuration](.swiftlint.yml) covers Sources and Tests. Warnings are advisory.
-Errors fail the check. For automatic fixes, run
-`swiftlint lint --fix --config .swiftlint.yml` and review the diff.
 
 ## Running Tests
 
@@ -191,21 +183,14 @@ Docs, tests, examples and CI changes can wait for the next package release.
 
 ## Continuous Integration
 
-Keep work in a **draft PR** to pause automatic checks. When you mark it
-**Ready for review**, GitHub runs the relevant checks against `main` or
-`version/*`. Further pushes to a ready PR cancel superseded runs. Convert the
-PR back to a draft to pause again. Branch pushes without a PR still sync to
-`dev` and do not start the PR checks.
+[Build and Tests](https://github.com/Aeastr/Garnish/actions/workflows/build.yml)
+runs on an iPhone simulator for PRs ready for review against `main` or
+`version/*` that change the package, tests or workflow. Drafts and
+documentation-only changes skip the run. Failed runs save the Xcode result
+bundle for seven days when available.
 
-- [Build and Tests](https://github.com/Aeastr/Garnish/actions/workflows/build.yml)
-  builds and tests package changes on one iPhone simulator. Failed runs save
-  the Xcode result bundle for seven days when available.
-- [SwiftLint](https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml)
-  checks changes to Swift sources, tests and lint configuration.
-
-Documentation-only changes skip both checks. Each workflow also checks changes
-to its own file. For an early check, choose **Run workflow** in Actions and
-select the branch. Record local checks on each PR.
+To run tests early, choose **Run workflow** in Actions and select the branch.
+Record local checks on each PR.
 
 Maintainers can enable Claude mentions on issues and reviews by configuring
 the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.

@@ -113,6 +113,15 @@ public extension Ink {
             target: Requirement,
             configuration: Configuration
         ) -> (color: SRGB, adjustment: Adjustment)? {
+            let strength: Double
+            if case .strongNeutrals = configuration.strategy {
+                // Fade out over the near-neutral range using the original OKLCH chroma.
+                let chroma = (lab.a * lab.a + lab.b * lab.b).squareRoot()
+                strength = 0.6 * max(0, 1 - chroma / 0.05)
+            } else {
+                strength = 0
+            }
+
             func search(toward endpoint: Double) -> SRGB? {
                 func candidate(_ value: Double) -> SRGB {
                     lab.color(lightness: value, chroma: configuration.preservation.chroma, opacity: opacity)
@@ -130,6 +139,10 @@ public extension Ink {
                     } else {
                         near = mid
                     }
+                }
+                if strength > 0 {
+                    let stronger = candidate(far + (endpoint - far) * strength)
+                    if measure(stronger) >= measure(best) { return stronger }
                 }
                 return best
             }

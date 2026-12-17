@@ -21,13 +21,34 @@
 
 ## Preview
 
+### Similar colours
+
+Ink darkens the text and symbols on each pastel fill while keeping the event, status and filter colours recognisable.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/preview-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/preview-light.png">
-  <img src="assets/preview-light.png" width="1460" alt="Three calendar events before and after Ink adjusts the orange, green and purple text. All three reach at least 4.5:1 against their original backgrounds.">
+  <img src="assets/preview-light.png" width="1460" alt="Contrast rises from 1.32:1 to 4.53:1 for Studio visit, 1.46:1 to 4.56:1 for Delivered and 1.42:1 to 4.54:1 for Photos.">
 </picture>
 
-Try your own colours in the [Ink playground](Playground/InkPlayground.xcworkspace).
+### One setting, three backgrounds
+
+Each player starts with white text and controls. The same `Ink(.white, on: background, using: .strongNeutrals)` darkens them on lime and sky blue and keeps them white on charcoal.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dynamic-dark.png">
+  <img src="assets/dynamic-light.png" width="1460" alt="Three compact music players, each shown before and after Ink. Ink raises contrast from 1.47:1 to 12.55:1 on lime, keeps 12.12:1 on charcoal and raises 1.78:1 to 10.66:1 on sky blue.">
+</picture>
+
+### Stronger neutrals
+
+The `.strongNeutrals` preset takes the payment label closer to black and the notification closer to white. The purple label gets the same adjustment as the default.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/neutrals-dark.png">
+  <img src="assets/neutrals-light.png" width="1460" alt="Original, Ink and Strong neutrals. Payment improves from 1.40:1 to 4.55:1 or 13.00:1, backup from 1.67:1 to 4.53:1 or 8.83:1 and Go Pro from 1.98:1 to 4.51:1 with either preset.">
+</picture>
+
+Choose **Try an example** in the [Ink playground](Playground/InkPlayground.xcworkspace) to explore more colour pairs and toggle **Strong neutrals**.
 
 ## Installation
 
@@ -78,6 +99,13 @@ HStack {
 Ink keeps the original tint if it meets the contrast target. Otherwise it adjusts lightness, preserving the hue and as much chroma as sRGB allows.
 
 Use `Ink(of: background)` for a shade of the background itself, or `Ink(on: background)` to choose between black and white.
+
+For a bolder label on the yellow checkout button, try **Strong neutrals** in the playground. This preset moves failing greys closer to black or white while leaving passing colours alone.
+
+```swift
+Label("Pay £24.00", systemImage: "lock.fill")
+    .foregroundStyle(Ink(.white, on: yellow, using: .strongNeutrals))
+```
 
 ## Contrast targets
 
