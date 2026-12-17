@@ -58,37 +58,48 @@ public extension Ink {
             let increase = preferences.increasedContrast && policy.increasedContrast == .automatic
             let opaque = preferences.reducedTransparency && policy.reducedTransparency == .automatic
             let target = increase ? configuration.target.increased : configuration.target
-            let original = preferred.map(measure)
+            let choice = choose(preferred, using: configuration, opaque: opaque, target: target,
+                                score: measure, passes: target.isMet)
+            return Result(foreground: choice.color, background: background, target: target,
+                          ratio: measure(choice.color), original: preferred, originalRatio: preferred.map(measure),
+                          adjustment: choice.adjustment)
+        }
 
-            func result(_ color: SRGB, _ adjustment: Adjustment) -> Result {
-                Result(foreground: color, background: background, target: target, ratio: measure(color),
-                       original: preferred, originalRatio: original, adjustment: adjustment)
+        // Both metrics use the same gamut, direction, opacity and fallback rules.
+        // Scores increase with contrast. Only WCAG strategies receive a ratio requirement.
+        internal func choose(
+            _ preferred: SRGB?,
+            using configuration: Configuration,
+            opaque: Bool,
+            target: Requirement?,
+            score: (SRGB) -> Double,
+            passes: (Double) -> Bool
+        ) -> (color: SRGB, adjustment: Adjustment) {
+            let strongest: SRGB = score(.black) >= score(.white) ? .black : .white
+            guard passes(score(strongest)) else {
+                return (strongest, .fallback)
             }
-
-            let strongest: SRGB = measure(.black) >= measure(.white) ? .black : .white
-            guard target.isValid, target.isMet(by: measure(strongest)) else {
-                return result(strongest, .fallback)
-            }
-            guard let preferred, preferred.opacity > 0 else { return result(strongest, .maximumContrast) }
-            if case .maximumContrast = configuration.strategy { return result(strongest, .maximumContrast) }
+            guard let preferred, preferred.opacity > 0 else { return (strongest, .maximumContrast) }
+            if case .maximumContrast = configuration.strategy { return (strongest, .maximumContrast) }
 
             let seed = opaque ? preferred.opaque : preferred
-            if target.isMet(by: measure(seed)) {
-                return result(seed, seed == preferred ? .unchanged : .opacity)
+            if passes(score(seed)) {
+                return (seed, seed == preferred ? .unchanged : .opacity)
             }
-            if case .custom(let propose) = configuration.strategy,
+            if let target, case .custom(let propose) = configuration.strategy,
                let proposed = propose(seed, self, target) {
                 let candidate = opaque ? proposed.opaque : proposed
-                if target.isMet(by: measure(candidate)) { return result(candidate, .custom) }
+                if passes(score(candidate)) { return (candidate, .custom) }
             }
 
             // Preserve opacity whenever it permits a solution. Otherwise retry the original hue opaque.
             let lab = OKLab(seed)
-            if let match = adjusted(lab, opacity: seed.opacity, target: target, configuration: configuration) {
-                return result(match.color, match.adjustment)
+            if let match = adjusted(lab, opacity: seed.opacity, configuration: configuration,
+                                    score: score, passes: passes) {
+                return (match.color, match.adjustment)
             }
             if seed.opacity < 1 {
-                if target.isMet(by: measure(seed.opaque)) {
+                if passes(score(seed.opaque)) {
                     // Keep RGB unchanged and increase alpha by the smallest passing 8-bit step.
                     var low = Int((seed.opacity * 255).rounded(.down)), high = 255
                     func candidate(_ byte: Int) -> SRGB {
@@ -96,22 +107,24 @@ public extension Ink {
                     }
                     while high - low > 1 {
                         let mid = (high + low) / 2
-                        if target.isMet(by: measure(candidate(mid))) { high = mid } else { low = mid }
+                        if passes(score(candidate(mid))) { high = mid } else { low = mid }
                     }
-                    return result(candidate(high), .opacity)
+                    return (candidate(high), .opacity)
                 }
-                if let match = adjusted(lab, opacity: 1, target: target, configuration: configuration) {
-                    return result(match.color, match.adjustment)
+                if let match = adjusted(lab, opacity: 1, configuration: configuration,
+                                    score: score, passes: passes) {
+                    return (match.color, match.adjustment)
                 }
             }
-            return result(strongest, .fallback)
+            return (strongest, .fallback)
         }
 
         private func adjusted(
             _ lab: OKLab,
             opacity: Double,
-            target: Requirement,
-            configuration: Configuration
+            configuration: Configuration,
+            score: (SRGB) -> Double,
+            passes: (Double) -> Bool
         ) -> (color: SRGB, adjustment: Adjustment)? {
             let strength: Double
             if case .strongNeutrals = configuration.strategy {
@@ -127,13 +140,13 @@ public extension Ink {
                     lab.color(lightness: value, chroma: configuration.preservation.chroma, opacity: opacity)
                 }
                 var best = SRGB(red: endpoint, green: endpoint, blue: endpoint, opacity: opacity)
-                guard target.isMet(by: measure(best)) else { return nil }
+                guard passes(score(best)) else { return nil }
                 var near = lab.lightness, far = endpoint
                 // Keep a measured passing candidate, including when only the endpoint can pass.
                 for _ in 0..<16 {
                     let mid = (near + far) / 2
                     let color = candidate(mid)
-                    if target.isMet(by: measure(color)) {
+                    if passes(score(color)) {
                         best = color
                         far = mid
                     } else {
@@ -142,7 +155,7 @@ public extension Ink {
                 }
                 if strength > 0 {
                     let stronger = candidate(far + (endpoint - far) * strength)
-                    if measure(stronger) >= measure(best) { return stronger }
+                    if score(stronger) >= score(best) { return stronger }
                 }
                 return best
             }

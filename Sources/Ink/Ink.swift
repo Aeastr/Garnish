@@ -71,6 +71,11 @@ public struct Ink: ShapeStyle, Sendable {
 
     /// Inspects the same decision as ShapeStyle. Unknown backgrounds produce no measurement.
     public func result(in environment: EnvironmentValues) -> Result? {
+        guard let (surface, seed, settings) = inputs(in: environment) else { return nil }
+        return surface.resolve(seed, using: settings, preferences: Preferences(in: environment))
+    }
+
+    func inputs(in environment: EnvironmentValues) -> (Surface, SRGB?, Configuration)? {
         guard let surface = Surface(background, over: canvas, in: environment) else { return nil }
         let seed: SRGB?
         switch source {
@@ -83,7 +88,7 @@ public struct Ink: ShapeStyle, Sendable {
         if let preservationOverride { settings.preservation = preservationOverride }
         if let directionOverride { settings.direction = directionOverride }
         settings.accessibility = policy ?? configuration?.accessibility ?? environment.inkAccessibility
-        return surface.resolve(seed, using: settings, preferences: Preferences(in: environment))
+        return (surface, seed, settings)
     }
 
     /// Falls back to the system primary colour when the background has no known backing.

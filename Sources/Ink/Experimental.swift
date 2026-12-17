@@ -11,7 +11,7 @@
 import SwiftUI
 
 public extension Ink {
-    /// Opt-in typography experiments. A weight change never alters the measured colour contrast.
+    /// Opt-in APIs that may change independently of the default contrast behaviour.
     enum Experimental {
         public enum Weight: Int, Comparable, Sendable {
             case ultraLight, thin, light, regular, medium, semibold, bold, heavy, black
