@@ -54,11 +54,21 @@ public extension Ink {
     /// Fraction of the original OKLCH chroma requested when adjusting a colour.
     struct Preservation: Hashable, Sendable {
         public let chroma: Double
+        internal let refinesRounding: Bool
 
         public init(chroma: Double) {
             self.chroma = min(max(0, chroma), 1)
+            refinesRounding = false
         }
 
+        private init(refinesRounding: Bool) {
+            chroma = 1
+            self.refinesRounding = refinesRounding
+        }
+
+        /// Request full chroma and check nearby 8-bit colours for a closer hue match.
+        /// Costs up to 26 extra candidate checks per adjusted colour.
+        public static let experimentalOKLCH = Self(refinesRounding: true)
         public static let high = Self(chroma: 1)
         public static let balanced = Self(chroma: 0.8)
         public static let monochrome = Self(chroma: 0)
