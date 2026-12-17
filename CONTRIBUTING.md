@@ -1,6 +1,6 @@
-# Contributing to Garnish
+# Contributing to Ink
 
-Garnish helps apps choose readable colors. A useful contribution starts with
+Ink helps apps choose readable colors. A useful contribution starts with
 a concrete example, such as finding a shade of blue that stands out against
 the original blue, or adapting a red foreground to a blue background.
 
@@ -11,10 +11,10 @@ reproduce a problem and give contributors room to ask questions.
 
 ## How to Report Issues
 
-### GitHub Issues (Garnish Bugs)
+### GitHub Issues (Ink Bugs)
 
-[Search existing issues](https://github.com/Aeastr/Garnish/issues?q=is%3Aissue)
-before opening a [bug report](https://github.com/Aeastr/Garnish/issues/new?template=bug_report.yml).
+[Search existing issues](https://github.com/Aeastr/Ink/issues?q=is%3Aissue)
+before opening a [bug report](https://github.com/Aeastr/Ink/issues/new?template=bug_report.yml).
 Include the package tag or resolved commit, Xcode and Swift versions, OS and
 device. Give the smallest Swift example that reproduces the problem. Include
 input colors, color space, appearance, target ratio, expected result and actual
@@ -27,35 +27,35 @@ requests outside the current scope. Explain the decision when closing a report.
 
 ### Apple Feedback Assistant (Swift/Xcode Bugs)
 
-Try reproducing compiler crashes and SDK issues in a project without Garnish.
+Try reproducing compiler crashes and SDK issues in a project without Ink.
 Check [Swift issues](https://github.com/swiftlang/swift/issues) and the
 [Apple Developer Forums](https://developer.apple.com/forums/). File a minimal
 example through [Apple Feedback Assistant](https://feedbackassistant.apple.com).
 Include toolchain and platform versions, the build destination, reproduction
 steps, diagnostics and any workaround.
 
-If the issue affects Garnish, open a bug report with the feedback ID and
+If the issue affects Ink, open a bug report with the feedback ID and
 workaround. Maintainers can add `upstream-bug`. Reference the feedback ID in
 code comments so the workaround can be revisited.
 
 ## How to Propose Features
 
-Search [Discussions](https://github.com/Aeastr/Garnish/discussions) and
-existing issues. Open a [feature request](https://github.com/Aeastr/Garnish/issues/new?template=feature_request.yml)
+Search [Discussions](https://github.com/Aeastr/Ink/discussions) and
+existing issues. Open a [feature request](https://github.com/Aeastr/Ink/issues/new?template=feature_request.yml)
 with the use case, proposed solution, Swift API sketch, alternatives and
 impact on current callers. The form adds `enhancement`. Discuss larger API
 changes before implementing them.
 
 ## Getting Started
 
-1. [Fork Garnish](https://github.com/Aeastr/Garnish/fork) and clone your fork.
+1. [Fork Ink](https://github.com/Aeastr/Ink/fork) and clone your fork.
 2. Choose a [base branch](#branch-strategy) and create a focused working branch.
    For a compatible fix, replace `YOUR-USERNAME` below with your GitHub login.
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/Garnish.git
-   cd Garnish
-   git remote add upstream https://github.com/Aeastr/Garnish.git
+   git clone https://github.com/YOUR-USERNAME/Ink.git
+   cd Ink
+   git remote add upstream https://github.com/Aeastr/Ink.git
    git fetch upstream
    git switch --no-track -c fix/contrast-rounding upstream/main
    ```
@@ -63,17 +63,21 @@ changes before implementing them.
 3. Make the change, run the relevant checks and commit with a clear message
    such as `fix(contrast): preserve precision at the AA threshold`.
 4. Run `git push -u origin HEAD` and open a pull request against the base
-   branch in `Aeastr/Garnish`. Use a draft while the work is in progress.
+   branch in `Aeastr/Ink`. Use a draft while the work is in progress.
 
 ## Development Setup
 
 Open [Package.swift](Package.swift) in Xcode. The manifest specifies Swift
-tools 5.9 and the deployment targets. Use a toolchain with Swift Testing
-for the test suite. Install SwiftLint with `brew install swiftlint`.
+tools 6.0 and the deployment targets. The tests use XCTest.
 
 ## Coding Guidelines
 
-- Let Garnish calculate colors and contrast. Callers choose their background,
+- Keep public types under `Ink` and prefix view modifiers with `ink`. Leave
+  static color names on `ShapeStyle` free for app-defined assets.
+- Keep the numerical engine independent of the SwiftUI environment. Verify
+  every suggested color after gamut mapping and RGB rounding.
+
+- Let Ink calculate colors and contrast. Callers choose their background,
   apply colors and control layout.
 - Keep public APIs small and use names that describe the calculation. Delegate
   convenience extensions to shared implementations. Keep WCAG luminance and
@@ -82,13 +86,6 @@ for the test suite. Install SwiftLint with `brew install swiftlint`.
   or optional return contract. Avoid silent fallback colors.
 - Mark deprecated APIs with `@available`, explain the replacement and show a
   before-and-after example. Document breaking changes in the release notes.
-
-### Code Style
-
-Run `swiftlint lint --config .swiftlint.yml` at the repository root. The
-[configuration](.swiftlint.yml) covers Sources and Tests. Warnings are advisory.
-Errors fail the check. For automatic fixes, run
-`swiftlint lint --fix --config .swiftlint.yml` and review the diff.
 
 ## Running Tests
 
@@ -130,7 +127,7 @@ changes together. Keep PRs pointed at `main` or the active version branch.
 A branch pushed to this repository can reach `dev` before its PR is reviewed,
 even if the PR is a draft. Branches that exist only in forks are excluded.
 
-[Sync dev](https://github.com/Aeastr/Garnish/actions/workflows/sync-dev.yml)
+[Sync dev](https://github.com/Aeastr/Ink/actions/workflows/sync-dev.yml)
 merges `main` first and then the other published branches into the existing
 `dev` history. It runs on pushes outside `dev` and checks twice an hour for
 older branches that lack the workflow. Maintainers can also run it manually.
@@ -153,13 +150,13 @@ with `!` before the colon and include `BREAKING CHANGE:` in the squash body.
 
 ### Development Snapshots
 
-After a PR merges into `version/<major>`, [Version Snapshot](https://github.com/Aeastr/Garnish/actions/workflows/pre-release.yml)
+After a PR merges into `version/<major>`, [Version Snapshot](https://github.com/Aeastr/Ink/actions/workflows/pre-release.yml)
 publishes a prerelease at the merge revision and comments on the PR with
 the SwiftPM dependency. Tags follow `version-<major>-YYYYMMDD-HHMMSS-sha`
 using UTC. Replace the example tag below with the one from the PR.
 
 ```swift
-.package(url: "https://github.com/Aeastr/Garnish.git", revision: "version-2-20261211-143022-a1b2c3d")
+.package(url: "https://github.com/Aeastr/Ink.git", revision: "version-2-20261211-143022-a1b2c3d")
 ```
 
 ### Choosing a Release Version
@@ -181,26 +178,19 @@ Docs, tests, examples and CI changes can wait for the next package release.
 2. Validate tests, supported deployment targets, the playground, documentation
    and migration steps. Complete review and merge.
 3. Validate the merged revision on `main`. Tag that commit and draft a
-   [GitHub release](https://github.com/Aeastr/Garnish/releases) manually.
+   [GitHub release](https://github.com/Aeastr/Ink/releases) manually.
    Summarize features, fixes, breaking changes and upgrade steps.
 
 ## Continuous Integration
 
-Keep work in a **draft PR** to pause automatic checks. When you mark it
-**Ready for review**, GitHub runs the relevant checks against `main` or
-`version/*`. Further pushes to a ready PR cancel superseded runs. Convert the
-PR back to a draft to pause again. Branch pushes without a PR still sync to
-`dev` and do not start the PR checks.
+[Build and Tests](https://github.com/Aeastr/Ink/actions/workflows/build.yml)
+runs on an iPhone simulator for PRs ready for review against `main` or
+`version/*` that change the package, tests or workflow. Drafts and
+documentation-only changes skip the run. Failed runs save the Xcode result
+bundle for seven days when available.
 
-- [Build and Tests](https://github.com/Aeastr/Garnish/actions/workflows/build.yml)
-  builds and tests package changes on one iPhone simulator. Failed runs save
-  the Xcode result bundle for seven days when available.
-- [SwiftLint](https://github.com/Aeastr/Garnish/actions/workflows/swift-lint.yml)
-  checks changes to Swift sources, tests and lint configuration.
-
-Documentation-only changes skip both checks. Each workflow also checks changes
-to its own file. For an early check, choose **Run workflow** in Actions and
-select the branch. Record local checks on each PR.
+To run tests early, choose **Run workflow** in Actions and select the branch.
+Record local checks on each PR.
 
 Maintainers can enable Claude mentions on issues and reviews by configuring
 the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.

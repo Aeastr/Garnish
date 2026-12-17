@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting a feature! Please describe what you'd like to see in Garnish.
+        Thanks for suggesting a feature! Please describe what you'd like to see in Ink.
 
   - type: checkboxes
     id: prerequisites
@@ -45,7 +45,7 @@ body:
       render: swift
       placeholder: |
         // Example usage
-        let text = Garnish.bestContrast(in: palette, against: background)
+        let text = Ink.bestContrast(in: palette, against: background)
 
   - type: textarea
     id: alternatives

@@ -4,8 +4,8 @@ contact_links:
     url: https://feedbackassistant.apple.com
     about: For compiler crashes or SDK bugs, file with Apple Feedback Assistant. See CONTRIBUTING.md for guidance.
   - name: Documentation
-    url: https://github.com/Aeastr/Garnish/tree/main/docs
+    url: https://github.com/Aeastr/Ink/tree/main/docs
     about: Browse setup instructions, color calculations and the API reference.
   - name: Discussions
-    url: https://github.com/Aeastr/Garnish/discussions
+    url: https://github.com/Aeastr/Ink/discussions
     about: Ask questions or discuss ideas in GitHub Discussions.

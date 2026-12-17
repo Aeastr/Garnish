@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'Aeastr/Garnish' && !github.event.deleted
+    if: github.repository_id == '903916054' && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
