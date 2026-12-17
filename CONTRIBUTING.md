@@ -68,7 +68,7 @@ changes before implementing them.
 ## Development Setup
 
 Open [Package.swift](Package.swift) in Xcode. The manifest specifies Swift
-tools 5.9 and the deployment targets. The tests use XCTest.
+tools 6.0 and the deployment targets. The tests use XCTest.
 
 ## Coding Guidelines
 

@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/watchOS-10%2B-007AFF?style=flat" alt="watchOS 10 or later">
   <img src="https://img.shields.io/badge/tvOS-17%2B-007AFF?style=flat" alt="tvOS 17 or later">
   <img src="https://img.shields.io/badge/visionOS-1%2B-007AFF?style=flat" alt="visionOS 1 or later">
-  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat" alt="Swift 5.9 or later">
+  <img src="https://img.shields.io/badge/Swift-6.0%2B-F05138?style=flat" alt="Swift 6.0 or later">
 </p>
 
 ## Preview
