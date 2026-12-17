@@ -162,17 +162,23 @@ public extension Ink {
 
             let dark = search(toward: 0)
             let light = search(toward: 1)
+            func result(_ color: SRGB, _ adjustment: Adjustment) -> (SRGB, Adjustment) {
+                guard configuration.preservation.refinesRounding else { return (color, adjustment) }
+                let refined = lab.refineRounding(of: color) { passes(score($0)) }
+                return (refined, adjustment)
+            }
+
             switch (dark, light) {
             case let (dark?, light?):
                 switch configuration.direction {
-                case .preferDarker: return (dark, .darker)
-                case .preferLighter: return (light, .lighter)
+                case .preferDarker: return result(dark, .darker)
+                case .preferLighter: return result(light, .lighter)
                 case .automatic:
                     return lab.squaredDistance(to: OKLab(dark)) <= lab.squaredDistance(to: OKLab(light))
-                        ? (dark, .darker) : (light, .lighter)
+                        ? result(dark, .darker) : result(light, .lighter)
                 }
-            case (let dark?, nil): return (dark, .darker)
-            case (nil, let light?): return (light, .lighter)
+            case (let dark?, nil): return result(dark, .darker)
+            case (nil, let light?): return result(light, .lighter)
             case (nil, nil): return nil
             }
         }
